@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Die App läuft dann auf http://localhost:5173/Tippoff/, also unter demselben Pfad wie online.
+Die App läuft dann auf http://localhost:5173/.
 `web/.env` enthält nur öffentliche Werte (Projekt-URL und Publishable Key). Das Repo ist öffentlich,
 geheime Schlüssel gehören deshalb nie hinein.
 
@@ -38,8 +38,9 @@ Weitere Befehle in `web/`:
 
 ## Deploy
 
-GitHub Pages: https://jonthemaster.github.io/Tippoff/
+GitHub Pages mit eigener Domain: https://jonathansommerer.me/
 
 - Jeder Push auf `main` startet [.github/workflows/deploy.yml](.github/workflows/deploy.yml): `npm ci`, Lint, Build, Veröffentlichen.
-- Einmalig nötig: im Repo unter **Settings → Pages → Source** „GitHub Actions“ auswählen.
-- Pages kennt keine Umleitungen. Der Build legt deshalb `404.html` als Kopie der App an, damit Adressen wie `/Tippoff/rangliste` auch beim Neuladen funktionieren.
+- Einstellungen im Repo unter **Settings → Pages**: Source „GitHub Actions“, Custom domain `jonathansommerer.me`.
+  Ohne eigene Domain läge die App unter `/Tippoff/`, dann muss `BASE` in `web/vite.config.ts` angepasst werden.
+- Pages kennt keine Umleitungen. Der Build legt deshalb `404.html` als Kopie der App an, damit Adressen wie `/rangliste` auch beim Neuladen funktionieren.

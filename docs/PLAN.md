@@ -26,7 +26,7 @@ TeamSL-API ──(pg_cron → Edge Function "sync")──► Supabase Postgres
 | Daten-Job | Edge Function `sync` (TypeScript/Deno), angestoßen von `pg_cron` + `pg_net` |
 | Spiellogik | **Postgres-Funktionen** (`place_bet`, `settle_match`, Admin-RPCs): atomar und nicht vom Browser manipulierbar. Auch die Quoten rechnet nur die DB (View), die App zeigt sie nur an. |
 | Frontend | Vite + React + TypeScript + `vite-plugin-pwa` (Manifest, Icons, `apple-touch-icon`, `display: standalone`, Service Worker) |
-| Hosting | **GitHub Pages** (öffentliches Repo `JontheMaster/Tippoff`), Deploy per GitHub Action bei jedem Push auf `main`. Adresse: `https://jonthemaster.github.io/Tippoff/` |
+| Hosting | **GitHub Pages** (öffentliches Repo `JontheMaster/Tippoff`), Deploy per GitHub Action bei jedem Push auf `main`. Adresse: `https://jonathansommerer.me/` (eigene Domain) |
 | Repo | `web/`, `supabase/migrations/`, `supabase/functions/sync/`, `supabase/tests/` |
 
 **Free-Tarif, Haken:** Nach 7 Tagen ohne Nutzung pausiert das Projekt (Saisonpause). Aufwecken geht per Klick im Dashboard. In der Saison ist durch Cron und wöchentliche Nutzung genug los.

@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Die App liegt auf GitHub Pages unter https://jonthemaster.github.io/Tippoff/
-// Lokal läuft sie unter demselben Pfad, damit sich Entwicklung und Produktion gleich verhalten.
-const BASE = '/Tippoff/'
+// Die App liegt auf GitHub Pages mit eigener Domain direkt unter https://jonathansommerer.me/
+// (Settings → Pages → Custom domain). Ohne eigene Domain wäre der Pfad '/Tippoff/'.
+const BASE = '/'
 
-// GitHub Pages kennt keine Umleitungen. Damit Adressen wie /Tippoff/rangliste auch beim
+// GitHub Pages kennt keine Umleitungen. Damit Adressen wie /rangliste auch beim
 // Neuladen funktionieren, liefert Pages bei unbekannten Pfaden die 404.html aus, und die
 // ist hier eine Kopie der App.
 function spaFallback(): Plugin {
