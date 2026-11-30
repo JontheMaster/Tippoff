@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { coins } from '../lib/format'
 import { demoBalance } from '../data/demo'
-import { Icon, Orb, type IconName } from './Icon'
+import { Icon, Logo, type IconName } from './Icon'
 
 const tabs: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Wochenende', icon: 'ball' },
@@ -15,7 +15,7 @@ export function AppShell() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <Orb />
+          <Logo />
           <span>Tippoff</span>
         </div>
         <div className="coins" aria-label={`Guthaben: ${coins(demoBalance)} Coins`}>

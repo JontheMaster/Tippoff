@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type SVGProps } from 'react'
+import { useId, type SVGProps } from 'react'
 
 const paths = {
   bolt: <path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z" />,
@@ -76,23 +76,23 @@ export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGEle
   )
 }
 
-/** Das grüne Markenzeichen: Glas-Orb mit Basketball-Nähten. */
-export function Orb({ size }: { size?: number }) {
+/** Tippoff-Logo: die Nähte eines Basketballs bilden ein T. Gleiche Geometrie wie public/logo.svg. */
+export function Logo({ size = 34 }: { size?: number }) {
   const clip = useId()
   return (
-    <span
-      className="orb"
-      style={size ? ({ '--orb-size': `${size}px` } as CSSProperties) : undefined}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 100 100" fill="none" stroke="#F4FFF9" strokeOpacity="0.9" strokeWidth="4.2" strokeLinecap="round">
-        <clipPath id={clip}>
-          <circle cx="50" cy="50" r="50" />
-        </clipPath>
-        <g clipPath={`url(#${clip})`}>
-          <path d="M50 0v100M0 50h100M18 12c18 20 18 56 0 76M82 12c-18 20-18 56 0 76" />
-        </g>
-      </svg>
-    </span>
+    <svg className="logo" width={size} height={size} viewBox="0 0 512 512" aria-hidden="true">
+      <clipPath id={clip}>
+        <circle cx="256" cy="262" r="168" />
+      </clipPath>
+      <rect width="512" height="512" rx="112" fill="#2BC47F" />
+      <g clipPath={`url(#${clip})`} fill="#0E1712">
+        <rect x="70" y="182" width="372" height="46" />
+        <rect x="233" y="182" width="46" height="260" />
+      </g>
+      <g clipPath={`url(#${clip})`} fill="none" stroke="#0E1712" strokeWidth="16" strokeLinecap="round">
+        <path d="M146 112C214 196 214 328 146 412M366 112C298 196 298 328 366 412" />
+      </g>
+      <circle cx="256" cy="262" r="168" fill="none" stroke="#0E1712" strokeWidth="24" />
+    </svg>
   )
 }

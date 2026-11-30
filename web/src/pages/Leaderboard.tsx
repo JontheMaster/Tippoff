@@ -1,4 +1,3 @@
-import { Orb } from '../components/Icon'
 import { demoLeaderboard } from '../data/demo'
 import { coins, signed } from '../lib/format'
 
@@ -20,7 +19,7 @@ export function Leaderboard() {
       <div className="podium">
         {podium.map(({ p, place }) => (
           <div key={p.nick} className={`glass podium__slot ${place === 1 ? 'podium__slot--1' : ''}`}>
-            <Orb size={place === 1 ? 44 : 34} />
+            <div className="avatar">{p.nick.slice(0, 1)}</div>
             <strong>{p.nick}</strong>
             <span className="num">{coins(p.coins)}</span>
           </div>

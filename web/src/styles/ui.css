@@ -39,26 +39,35 @@
   margin-top: -2px;
 }
 
-/* ---------- Orb (Markenzeichen) ---------- */
-.orb {
-  position: relative;
-  display: inline-block;
+/* ---------- Logo & Avatare ---------- */
+.logo {
   flex: none;
-  width: var(--orb-size, 34px);
-  height: var(--orb-size, 34px);
-  border-radius: 50%;
-  background: var(--orb);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.7),
-    0 0 0 1px rgba(10, 90, 59, 0.12),
-    0 6px 18px -4px rgba(31, 174, 116, 0.55);
+  display: block;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgba(14, 23, 18, 0.06), 0 6px 16px -6px rgba(31, 174, 116, 0.55);
 }
 
-.orb svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  border: 1px solid rgba(31, 174, 116, 0.2);
+  color: var(--accent-strong);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.podium__slot--1 .avatar {
+  width: 48px;
+  height: 48px;
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--ink);
+  font-size: 19px;
 }
 
 /* ---------- Chips & Pills ---------- */
@@ -797,10 +806,6 @@
   padding: 14px 8px 12px;
   text-align: center;
   border-radius: var(--r-lg);
-}
-
-.podium__slot .orb {
-  margin: 0 auto 8px;
 }
 
 .podium__slot strong {
