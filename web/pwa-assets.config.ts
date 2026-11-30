@@ -4,7 +4,7 @@ import { defineConfig } from '@vite-pwa/assets-generator/config'
 // Das Logo bringt seinen dunklen Hintergrund selbst mit, deshalb ohne Rand. Die Ecken füllt
 // dieselbe Farbe, iOS und Android runden selbst ab.
 // Ausführen mit: npm run icons
-const INK = '#0E1712'
+const INK = '#16120F'
 
 export default defineConfig({
   headLinkOptions: { preset: '2023' },

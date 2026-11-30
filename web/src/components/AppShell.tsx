@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { coins } from '../lib/format'
 import { demoBalance } from '../data/demo'
@@ -11,9 +12,18 @@ const tabs: { to: string; label: string; icon: IconName }[] = [
 ]
 
 export function AppShell() {
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
     <div className="app">
-      <header className="topbar">
+      <header className="topbar" data-scrolled={scrolled}>
         <div className="brand">
           <Logo />
           <span>Tippoff</span>

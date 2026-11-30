@@ -20,8 +20,8 @@ body {
   color: var(--text);
   background-color: var(--bg);
   background-image:
-    radial-gradient(60rem 36rem at 110% -10%, rgba(60, 203, 142, 0.22), transparent 60%),
-    radial-gradient(40rem 30rem at -20% 20%, rgba(185, 242, 212, 0.55), transparent 60%),
+    radial-gradient(60rem 36rem at 110% -10%, rgba(var(--accent-rgb), 0.22), transparent 60%),
+    radial-gradient(40rem 30rem at -20% 20%, rgba(var(--glow-rgb), 0.55), transparent 60%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;

@@ -1,35 +1,40 @@
-/* Design-Tokens – hell, Salbei/Smaragd, Milchglas (angelehnt an „Nexora“) */
+/* Design-Tokens – warmes Off-White, Basketball-Orange, fast schwarze Flächen.
+   Farben, die mit Transparenz gebraucht werden, gibt es zusätzlich als RGB-Tripel (--*-rgb). */
 :root {
   /* Flächen */
-  --bg: #f2f6f3;
-  --bg-deep: #e6efe9;
-  --surface: rgba(255, 255, 255, 0.64);
-  --surface-strong: rgba(255, 255, 255, 0.86);
+  --bg: #f7f4f1;
+  --bg-deep: #efe9e3;
+  --bg-rgb: 247, 244, 241;
+  --paper-rgb: 252, 250, 248;
+  --surface: rgba(255, 255, 255, 0.66);
+  --surface-strong: rgba(255, 255, 255, 0.88);
   --surface-solid: #ffffff;
-  --hairline: rgba(14, 23, 18, 0.07);
-  --hairline-strong: rgba(14, 23, 18, 0.12);
+  --hairline: rgba(22, 18, 15, 0.07);
+  --hairline-strong: rgba(22, 18, 15, 0.12);
   --glass-edge: rgba(255, 255, 255, 0.9);
 
   /* Text */
-  --text: #0e1712;
-  --text-2: #46554c;
-  --text-3: #87958c;
+  --text: #16120f;
+  --text-2: #5a514a;
+  --text-3: #988d85;
 
   /* Marke */
-  --ink: #0e1712;
-  --ink-hover: #1b2a22;
-  --on-ink: #f4fff9;
-  --accent: #1fae74;
-  --accent-strong: #0e8a5a;
-  --accent-soft: #dcf3e7;
-  --accent-tint: #eef9f3;
-  --mint: #b9f2d4;
+  --ink: #16120f;
+  --ink-rgb: 22, 18, 15;
+  --ink-hover: #2a231e;
+  --on-ink: #fff8f2;
+  --accent: #f26b1d;
+  --accent-rgb: 242, 107, 29;
+  --accent-strong: #c4520f;
+  --accent-soft: #fde3d2;
+  --accent-tint: #fff3ea;
+  --glow: #ffc9a3;
+  --glow-rgb: 255, 201, 163;
 
   /* Status */
+  --win: #1e8e55;
+  --lost: #c2412d;
   --live: #e5484d;
-  --warn: #d9962b;
-  --warn-soft: #fbf1df;
-  --lost: #b5473a;
 
   /* Form */
   --r-sm: 10px;
@@ -39,9 +44,10 @@
   --r-pill: 999px;
 
   /* Tiefe */
-  --shadow-sm: 0 1px 2px rgba(14, 23, 18, 0.05);
-  --shadow-md: 0 1px 2px rgba(14, 23, 18, 0.04), 0 8px 24px -8px rgba(14, 40, 28, 0.12);
-  --shadow-lg: 0 2px 4px rgba(14, 23, 18, 0.04), 0 24px 48px -16px rgba(14, 40, 28, 0.22);
+  --shadow-rgb: 60, 32, 14;
+  --shadow-sm: 0 1px 2px rgba(var(--ink-rgb), 0.05);
+  --shadow-md: 0 1px 2px rgba(var(--ink-rgb), 0.04), 0 8px 24px -8px rgba(var(--shadow-rgb), 0.12);
+  --shadow-lg: 0 2px 4px rgba(var(--ink-rgb), 0.04), 0 24px 48px -16px rgba(var(--shadow-rgb), 0.22);
   --blur: saturate(160%) blur(18px);
 
   /* Schrift */

@@ -84,15 +84,15 @@ export function Logo({ size = 34 }: { size?: number }) {
       <clipPath id={clip}>
         <circle cx="256" cy="206" r="120" />
       </clipPath>
-      <rect width="512" height="512" rx="112" fill="#0E1712" />
-      <circle cx="256" cy="206" r="120" fill="#2BC47F" />
-      <g clipPath={`url(#${clip})`} fill="none" stroke="#0E1712" strokeWidth="13" strokeLinecap="round">
+      <rect width="512" height="512" rx="112" fill="#16120F" />
+      <circle cx="256" cy="206" r="120" fill="#F26B1D" />
+      <g clipPath={`url(#${clip})`} fill="none" stroke="#16120F" strokeWidth="13" strokeLinecap="round">
         <path d="M256 76V336M126 206H386M170 116C228 170 228 242 170 296M342 116C284 170 284 242 342 296" />
       </g>
       <polyline
         points="186,420 256,372 326,420"
         fill="none"
-        stroke="#B9F2D4"
+        stroke="#FFC9A3"
         strokeWidth="28"
         strokeLinecap="round"
         strokeLinejoin="round"
