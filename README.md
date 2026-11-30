@@ -1,46 +1,143 @@
+<div align="center">
+
+<img src="web/public/logo.svg" width="96" alt="Tippoff-Logo" />
+
 # Tippoff
 
-Tippspiel mit Spiel-Coins auf ausgewählte Basketballspiele unseres Vereins am Wochenende (U14 bis Herren/Damen).
-Pro Wochenende 2–3 Spiele, getippt wird, wer gewinnt, ausgezahlt nach Pool-Quote mit Startpolster.
-Coins sind reines Spielgeld und lassen sich weder kaufen noch eintauschen.
+**Das Tippspiel für die Basketball-Wochenenden im Verein.**<br />
+Jede Woche 2–3 ausgewählte Spiele, ein Tipp pro Spiel, Spiel-Coins statt Geld.
 
-- Plan und Spielregeln: [docs/PLAN.md](docs/PLAN.md)
-- Datenquelle: [docs/TEAMSL-API.md](docs/TEAMSL-API.md)
+[![Deploy](https://github.com/JontheMaster/Tippoff/actions/workflows/deploy.yml/badge.svg)](https://github.com/JontheMaster/Tippoff/actions/workflows/deploy.yml)
+[![Live](https://img.shields.io/badge/live-tippoff.jonathansommerer.me-F26B1D)](https://tippoff.jonathansommerer.me)
+![PWA](https://img.shields.io/badge/PWA-installierbar-16120F)
 
-## Aufbau
+<br />
 
-| Ordner | Inhalt |
-|---|---|
-| `web/` | PWA: Vite + React + TypeScript, `vite-plugin-pwa`, Schrift Geist |
-| `supabase/migrations/` | Datenbank-Schema, RLS, RPC-Funktionen (ab Etappe 1) |
-| `supabase/functions/` | Edge Functions `sync` und `notify` (ab Etappe 1) |
-| `supabase/tests/` | SQL-Tests (pgTAP) |
+<img src="docs/screenshots/wochenende.jpg" width="240" alt="Startseite mit den Spielen des Wochenendes" />
+&nbsp;
+<img src="docs/screenshots/tipp.jpg" width="240" alt="Tipp abgeben mit Einsatz und möglichem Gewinn" />
+&nbsp;
+<img src="docs/screenshots/rangliste.jpg" width="240" alt="Rangliste der Saison" />
 
-Backend: Supabase-Projekt **WettApp** (`heklnryzkcjtacwpmbwl`, Region `eu-west-1`) in der kostenlosen Organisation „WettApp“.
+</div>
 
-## Lokal starten
+> [!NOTE]
+> Tippoff ist ein Spaßprojekt unter Freunden. **Coins sind reines Spielgeld:** Man kann sie weder kaufen noch gegen Geld oder Preise eintauschen.
+> Die App befindet sich im Aufbau, aktuell zeigt sie Beispieldaten.
 
-```powershell
-cd web
-npm install
-npm run dev
+## Worum geht's?
+
+Am Wochenende spielen viele Teams eines Vereins, von der U14 bis zu Herren und Damen. Tippoff macht daraus jede Woche eine kleine Runde:
+
+1. **Montag** steht fest, welche 2–3 Spiele diese Woche getippt werden. Die App schlägt sie vor, ein Admin kann tauschen.
+2. **Bis zum Anwurf** tippt jeder, wer gewinnt, und setzt dafür Coins.
+3. **Donnerstag um 18 Uhr** gibt es eine Erinnerung, falls noch Tipps fehlen.
+4. **Nach dem Spiel** wird automatisch abgerechnet, sobald das Ergebnis eingetragen ist. Danach geht's in die Rangliste.
+
+## Funktionen
+
+Das ist der geplante Umfang. Was davon schon fertig ist, steht in der [Roadmap](#roadmap).
+
+- 🏀 **Wochenrunde** mit 2–3 Spielen, automatisch vorgeschlagen (Abwechslung, Spannung laut Tabelle, Heimspiele)
+- 🪙 **Coins:** 1.000 zum Start, jeden Montag 100 dazu
+- 📈 **Pool-Quote mit Startpolster:** funktioniert schon mit 5 Leuten fair
+- 👀 **Fair Play:** Wer auf wen gesetzt hat, sieht man erst ab Anwurf
+- 🏆 **Rangliste** für die Saison und den Tipper des Wochenendes
+- 🔔 **Erinnerung** per Push (auch auf dem iPhone) oder E-Mail
+- 📱 **Als App installierbar** über „Zum Home-Bildschirm“, ohne App Store
+- 🛠️ **Admin-Bereich:** Spiele tauschen oder neu würfeln, Einladungscodes, Ergebnisse von Hand eintragen
+
+## Die Quote
+
+Alle Einsätze auf ein Spiel landen in einem Topf, und die Gewinner teilen ihn sich. Damit das auch in einer kleinen Gruppe klappt, legt das „Haus“ virtuell **S = 100 Coins auf jede Seite**:
+
+```
+Quote(Team X) = (alle Einsätze + 2·S) / (Einsätze auf X + S)
+Auszahlung    = Einsatz × Quote
 ```
 
-Die App läuft dann auf http://localhost:5173/.
-`web/.env` enthält nur öffentliche Werte (Projekt-URL und Publishable Key). Das Repo ist öffentlich,
-geheime Schlüssel gehören deshalb nie hinein.
+| Lage | Quote Team A | Quote Team B |
+|---|---:|---:|
+| noch keine Tipps | 2,00 | 2,00 |
+| 4 × 100 auf A, 1 × 100 auf B | 1,40 | 3,50 |
+| alle 5 × 100 auf A | 1,17 | 7,00 |
+| 20 Leute: 1.400 auf A, 600 auf B | 1,46 | 3,14 |
 
-Weitere Befehle in `web/`:
+Wer richtig liegt, bekommt also **immer mehr zurück als gesetzt**, auch wenn alle dasselbe tippen. Je mehr Leute mitspielen, desto weniger fällt das Polster ins Gewicht und desto mehr wird es ein echter Pool.
 
-- `npm run build`: Typprüfung + Produktions-Build nach `web/dist`
-- `npm run lint`: oxlint
-- `npm run icons`: PWA-Icons und Favicon aus `public/logo.svg` neu erzeugen
+## Technik
+
+| Bereich | Umsetzung |
+|---|---|
+| Frontend | [Vite](https://vite.dev) · React · TypeScript · [vite-plugin-pwa](https://vite-pwa-org.netlify.app) · Schrift [Geist](https://vercel.com/font) |
+| Backend | [Supabase](https://supabase.com): Postgres mit Row Level Security, Auth (E-Mail, Google, Apple), Edge Functions, `pg_cron` |
+| Spiellogik | Postgres-Funktionen. Tipps, Quoten und Abrechnung laufen in der Datenbank und lassen sich vom Browser aus nicht manipulieren |
+| Spieldaten | Daten-Job holt Spielplan, Ergebnisse und Tabellen aus TeamSL ([Notizen](docs/TEAMSL-API.md)) |
+| Hosting | GitHub Pages, Deploy per GitHub Action bei jedem Push auf `main` |
+
+```
+TeamSL ──(Cron → Edge Function „sync“)──► Supabase Postgres ◄──── PWA (GitHub Pages)
+                                           RLS + RPC-Funktionen     supabase-js
+```
+
+## Projektstruktur
+
+```
+.
+├── web/                    PWA (Vite + React + TS)
+│   ├── public/             Logo, Icons, Favicon
+│   └── src/
+│       ├── components/     AppShell, Spielkarte, Wett-Sheet, Rundenkopf, Icons
+│       ├── pages/          Wochenende, Tipps, Rangliste, Profil
+│       ├── lib/            Supabase-Client, Quoten, Formatierung
+│       └── styles/         Design-Tokens und Komponenten-CSS
+├── supabase/
+│   ├── migrations/         Schema, RLS, RPC-Funktionen
+│   ├── functions/          Edge Functions (sync, notify)
+│   └── tests/              SQL-Tests (pgTAP)
+├── docs/                   Plan, API-Notizen, Screenshots
+└── .github/workflows/      Deploy auf GitHub Pages
+```
+
+## Lokal entwickeln
+
+Voraussetzung: Node.js 24 oder neuer.
+
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:5173
+```
+
+| Befehl | Was er tut |
+|---|---|
+| `npm run dev` | Entwicklungsserver mit Hot Reload |
+| `npm run build` | Typprüfung und Produktions-Build nach `web/dist` |
+| `npm run lint` | Code-Prüfung mit oxlint |
+| `npm run icons` | Favicon und App-Icons aus `public/logo.svg` neu erzeugen |
+
+`web/.env` enthält nur öffentliche Werte (Supabase-URL und Publishable Key). Schutz kommt über Row Level Security. Geheime Schlüssel gehören nie ins Repo.
 
 ## Deploy
 
-GitHub Pages mit eigener Domain: https://jonathansommerer.me/
+Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm ci` → Lint → Build → GitHub Pages.
 
-- Jeder Push auf `main` startet [.github/workflows/deploy.yml](.github/workflows/deploy.yml): `npm ci`, Lint, Build, Veröffentlichen.
-- Einstellungen im Repo unter **Settings → Pages**: Source „GitHub Actions“, Custom domain `jonathansommerer.me`.
-  Ohne eigene Domain läge die App unter `/Tippoff/`, dann muss `BASE` in `web/vite.config.ts` angepasst werden.
-- Pages kennt keine Umleitungen. Der Build legt deshalb `404.html` als Kopie der App an, damit Adressen wie `/rangliste` auch beim Neuladen funktionieren.
+- Die App läuft unter der Subdomain **tippoff.jonathansommerer.me** (Settings → Pages → Custom domain, CNAME beim Domain-Anbieter).
+- GitHub Pages kennt keine Umleitungen. Der Build legt deshalb eine `404.html` als Kopie der App an, damit Adressen wie `/rangliste` auch beim Neuladen funktionieren.
+
+## Daten & Datenschutz
+
+- Spieldaten kommen aus der öffentlichen, inoffiziellen REST-Schnittstelle von basketball-bund.net (TeamSL). Abgefragt wird **nur lesend**, über einen serverseitigen Job mit Cache, nie direkt aus dem Browser.
+- Tippoff zeigt **keine Spieler- oder Schiedsrichternamen**, auch wenn die Schnittstelle sie liefert.
+- Mitspielende erscheinen nur mit selbst gewähltem Spitznamen.
+
+## Roadmap
+
+- [x] **Etappe 0:** PWA-Gerüst, Design, Logo, Deploy
+- [ ] **Etappe 1:** Daten-Sync aus TeamSL, Teams und Spiele in der Datenbank
+- [ ] **Etappe 2:** Wochenrunden mit Auto-Vorschlag, Admin kann Spiele tauschen
+- [ ] **Etappe 3:** Anmeldung mit Einladungscode, Coins, Tipps, Abrechnung, Rangliste
+- [ ] **Etappe 4:** Donnerstags-Erinnerung, Absagen und Verlegungen, Feinschliff
+- [ ] **Später:** weitere Wettarten (Punktedifferenz, Über/Unter), Spielerstatistiken
+
+Den ausführlichen Plan mit Spielregeln und Datenmodell gibt es in [`docs/PLAN.md`](docs/PLAN.md).

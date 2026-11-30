@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Die App liegt auf GitHub Pages mit eigener Domain direkt unter https://jonathansommerer.me/
-// (Settings → Pages → Custom domain). Ohne eigene Domain wäre der Pfad '/Tippoff/'.
+// Die App liegt auf GitHub Pages unter der Subdomain https://tippoff.jonathansommerer.me/
+// (Settings → Pages → Custom domain), also an der Wurzel. Ohne eigene Domain wäre der Pfad '/Tippoff/'.
 const BASE = '/'
 
 // GitHub Pages kennt keine Umleitungen. Damit Adressen wie /rangliste auch beim

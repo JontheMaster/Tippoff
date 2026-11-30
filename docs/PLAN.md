@@ -20,13 +20,13 @@ TeamSL-API ──(pg_cron → Edge Function "sync")──► Supabase Postgres
 
 | Baustein | Wahl |
 |---|---|
-| Backend | **Supabase, Free-Organisation „WettApp“, Projekt „WettApp“** (`heklnryzkcjtacwpmbwl`, Region Irland `eu-west-1`). 0 €, keine Karte. Die Pro-Org „Jonathan“ bleibt unberührt, dort würde ein 2. Projekt ca. 10 $/Monat kosten. |
+| Backend | **Supabase, Free-Organisation „WettApp“, Projekt „WettApp“** (`heklnryzkcjtacwpmbwl`, Region Irland `eu-west-1`). 0 €, keine Karte. |
 | Login | Supabase Auth mit **E-Mail + Passwort, Google und Apple**. Nach der ersten Anmeldung (egal wie) folgt ein Onboarding mit Einladungscode und Spitzname. Erst dann wird ein Profil angelegt. Ohne Profil sperrt RLS alles. Google braucht einen kostenlosen OAuth-Client in der Google Cloud Console. **Apple braucht eine Mitgliedschaft im Apple Developer Program (99 $/Jahr)**. OAuth läuft per Redirect, nicht per Popup, weil Popups in der iPhone-PWA brechen. |
 | E-Mails | Der Standard-Mailversand von Supabase schickt nur an Team-Mitglieder. Deshalb eigenes SMTP über einen kostenlosen Dienst (z. B. Brevo oder Resend) für Bestätigung und Passwort-Reset. Bis das steht: Bestätigungsmail aus, Passwort-Reset macht der Admin. |
 | Daten-Job | Edge Function `sync` (TypeScript/Deno), angestoßen von `pg_cron` + `pg_net` |
 | Spiellogik | **Postgres-Funktionen** (`place_bet`, `settle_match`, Admin-RPCs): atomar und nicht vom Browser manipulierbar. Auch die Quoten rechnet nur die DB (View), die App zeigt sie nur an. |
 | Frontend | Vite + React + TypeScript + `vite-plugin-pwa` (Manifest, Icons, `apple-touch-icon`, `display: standalone`, Service Worker) |
-| Hosting | **GitHub Pages** (öffentliches Repo `JontheMaster/Tippoff`), Deploy per GitHub Action bei jedem Push auf `main`. Adresse: `https://jonathansommerer.me/` (eigene Domain) |
+| Hosting | **GitHub Pages** (öffentliches Repo `JontheMaster/Tippoff`), Deploy per GitHub Action bei jedem Push auf `main`. Adresse: `https://tippoff.jonathansommerer.me/` (Subdomain, CNAME bei Namecheap) |
 | Repo | `web/`, `supabase/migrations/`, `supabase/functions/sync/`, `supabase/tests/` |
 
 **Free-Tarif, Haken:** Nach 7 Tagen ohne Nutzung pausiert das Projekt (Saisonpause). Aufwecken geht per Klick im Dashboard. In der Saison ist durch Cron und wöchentliche Nutzung genug los.
