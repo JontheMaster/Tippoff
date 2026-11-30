@@ -70,7 +70,7 @@ Wer richtig liegt, bekommt also **immer mehr zurück als gesetzt**, auch wenn al
 | Bereich | Umsetzung |
 |---|---|
 | Frontend | [Vite](https://vite.dev) · React · TypeScript · [vite-plugin-pwa](https://vite-pwa-org.netlify.app) · Schrift [Geist](https://vercel.com/font) |
-| Backend | [Supabase](https://supabase.com): Postgres mit Row Level Security, Auth (E-Mail, Google, Apple), Edge Functions, `pg_cron` |
+| Backend | [Supabase](https://supabase.com): Postgres mit Row Level Security, Auth (E-Mail, Google), Edge Functions, `pg_cron` |
 | Spiellogik | Postgres-Funktionen. Tipps, Quoten und Abrechnung laufen in der Datenbank und lassen sich vom Browser aus nicht manipulieren |
 | Spieldaten | Daten-Job holt Spielplan, Ergebnisse und Tabellen aus TeamSL ([Notizen](docs/TEAMSL-API.md)) |
 | Hosting | GitHub Pages, Deploy per GitHub Action bei jedem Push auf `main` |
