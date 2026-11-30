@@ -1,15 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <title>Tippoff</title>
   <defs>
-    <clipPath id="ball"><circle cx="256" cy="262" r="168"/></clipPath>
+    <clipPath id="ball"><circle cx="256" cy="206" r="120"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="112" fill="#2BC47F"/>
-  <g clip-path="url(#ball)" fill="#0E1712">
-    <rect x="70" y="182" width="372" height="46"/>
-    <rect x="233" y="182" width="46" height="260"/>
+  <rect width="512" height="512" rx="112" fill="#0E1712"/>
+  <circle cx="256" cy="206" r="120" fill="#2BC47F"/>
+  <g clip-path="url(#ball)" fill="none" stroke="#0E1712" stroke-width="13" stroke-linecap="round">
+    <path d="M256 76V336M126 206H386M170 116C228 170 228 242 170 296M342 116C284 170 284 242 342 296"/>
   </g>
-  <g clip-path="url(#ball)" fill="none" stroke="#0E1712" stroke-width="16" stroke-linecap="round">
-    <path d="M146 112C214 196 214 328 146 412M366 112C298 196 298 328 366 412"/>
-  </g>
-  <circle cx="256" cy="262" r="168" fill="none" stroke="#0E1712" stroke-width="24"/>
+  <polyline points="186,420 256,372 326,420" fill="none" stroke="#B9F2D4" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

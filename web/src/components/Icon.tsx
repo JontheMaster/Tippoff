@@ -76,23 +76,27 @@ export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGEle
   )
 }
 
-/** Tippoff-Logo: die Nähte eines Basketballs bilden ein T. Gleiche Geometrie wie public/logo.svg. */
+/** Tippoff-Logo „Sprungball“: Ball steigt zum Anwurf. Gleiche Geometrie wie public/logo.svg. */
 export function Logo({ size = 34 }: { size?: number }) {
   const clip = useId()
   return (
     <svg className="logo" width={size} height={size} viewBox="0 0 512 512" aria-hidden="true">
       <clipPath id={clip}>
-        <circle cx="256" cy="262" r="168" />
+        <circle cx="256" cy="206" r="120" />
       </clipPath>
-      <rect width="512" height="512" rx="112" fill="#2BC47F" />
-      <g clipPath={`url(#${clip})`} fill="#0E1712">
-        <rect x="70" y="182" width="372" height="46" />
-        <rect x="233" y="182" width="46" height="260" />
+      <rect width="512" height="512" rx="112" fill="#0E1712" />
+      <circle cx="256" cy="206" r="120" fill="#2BC47F" />
+      <g clipPath={`url(#${clip})`} fill="none" stroke="#0E1712" strokeWidth="13" strokeLinecap="round">
+        <path d="M256 76V336M126 206H386M170 116C228 170 228 242 170 296M342 116C284 170 284 242 342 296" />
       </g>
-      <g clipPath={`url(#${clip})`} fill="none" stroke="#0E1712" strokeWidth="16" strokeLinecap="round">
-        <path d="M146 112C214 196 214 328 146 412M366 112C298 196 298 328 366 412" />
-      </g>
-      <circle cx="256" cy="262" r="168" fill="none" stroke="#0E1712" strokeWidth="24" />
+      <polyline
+        points="186,420 256,372 326,420"
+        fill="none"
+        stroke="#B9F2D4"
+        strokeWidth="28"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
