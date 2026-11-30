@@ -1,6 +1,6 @@
 import { Icon } from '../components/Icon'
 import { demoHistory, demoRound } from '../data/demo'
-import { coins, signed } from '../lib/format'
+import { coins, signed, teamLabel } from '../lib/format'
 
 export function MyBets() {
   const open = demoRound.games.filter((g) => g.myBet)
@@ -24,9 +24,9 @@ export function MyBets() {
                 <Icon name="ticket" />
               </span>
               <div style={{ minWidth: 0 }}>
-                <div className="row__title">{g.myBet!.side === 'home' ? g.home : g.guest}</div>
+                <div className="row__title">{teamLabel(g.myBet!.side === 'home' ? g.home : g.guest)}</div>
                 <div className="row__sub">
-                  {g.team} · {g.home} – {g.guest}
+                  {g.team} · {teamLabel(g.home)} – {teamLabel(g.guest)}
                 </div>
               </div>
               <span className="row__end num">{coins(g.myBet!.stake)}</span>

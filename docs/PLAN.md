@@ -15,7 +15,7 @@ Die Spieldaten kommen aus der inoffiziellen TeamSL-REST-API (`https://www.basket
 TeamSL-API ──(pg_cron → Edge Function "sync")──► Supabase Postgres
                                                      ▲   (RLS + RPC-Funktionen)
                                                      │ supabase-js
-                 PWA (Vite + React + TS) auf Vercel ─┘  → „Zum Home-Bildschirm“ auf dem iPhone
+                 PWA (Vite + React + TS) auf GitHub Pages ┘  → „Zum Home-Bildschirm“ auf dem iPhone
 ```
 
 | Baustein | Wahl |
@@ -26,7 +26,7 @@ TeamSL-API ──(pg_cron → Edge Function "sync")──► Supabase Postgres
 | Daten-Job | Edge Function `sync` (TypeScript/Deno), angestoßen von `pg_cron` + `pg_net` |
 | Spiellogik | **Postgres-Funktionen** (`place_bet`, `settle_match`, Admin-RPCs): atomar und nicht vom Browser manipulierbar. Auch die Quoten rechnet nur die DB (View), die App zeigt sie nur an. |
 | Frontend | Vite + React + TypeScript + `vite-plugin-pwa` (Manifest, Icons, `apple-touch-icon`, `display: standalone`, Service Worker) |
-| Hosting | Vercel Hobby, Auto-Deploy aus GitHub `main`, Preview je Branch |
+| Hosting | **GitHub Pages** (öffentliches Repo `JontheMaster/Tippoff`), Deploy per GitHub Action bei jedem Push auf `main`. Adresse: `https://jonthemaster.github.io/Tippoff/` |
 | Repo | `web/`, `supabase/migrations/`, `supabase/functions/sync/`, `supabase/tests/` |
 
 **Free-Tarif, Haken:** Nach 7 Tagen ohne Nutzung pausiert das Projekt (Saisonpause). Aufwecken geht per Klick im Dashboard. In der Saison ist durch Cron und wöchentliche Nutzung genug los.
@@ -164,7 +164,7 @@ TeamSL-API ──(pg_cron → Edge Function "sync")──► Supabase Postgres
 
 | Etappe | Inhalt |
 |---|---|
-| 0 · Setup | Free-Org + Projekt, Repo, Vite-PWA-Gerüst, Vercel-Deploy |
+| 0 · Setup | Free-Org + Projekt, Repo, Vite-PWA-Gerüst, GitHub-Pages-Deploy |
 | 1 · Daten | `sync`, `teams`/`matches`, Kandidatenliste im Admin |
 | 2 · Runden | `build_rounds` mit Auto-Vorschlag, Admin-Tauschen inkl. Warnung, Anzeige „Dieses / Kommende Wochenenden“ |
 | 3 · Wetten | Registrierung mit Code, Ledger, `place_bet`, Quoten-View, `settle_match`, Rangliste → **erste nutzbare Version für die 5 Leute** |

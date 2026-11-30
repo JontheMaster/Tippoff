@@ -5,7 +5,7 @@ export type Side = 'home' | 'guest'
 
 export interface DemoGame {
   matchId: number
-  team: string // Kurzname des Post-SV-Teams
+  team: string // Kurzname unseres Teams, z. B. „Herren 1“
   league: string
   kickoff: string // ISO mit Zeitzone
   venue: string

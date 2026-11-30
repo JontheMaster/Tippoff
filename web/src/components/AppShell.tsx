@@ -16,10 +16,7 @@ export function AppShell() {
       <header className="topbar">
         <div className="brand">
           <Orb />
-          <div>
-            Tippoff
-            <small>Post SV Nürnberg</small>
-          </div>
+          <span>Tippoff</span>
         </div>
         <div className="coins" aria-label={`Guthaben: ${coins(demoBalance)} Coins`}>
           <span className="coin">

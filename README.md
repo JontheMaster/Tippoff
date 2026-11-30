@@ -1,6 +1,6 @@
-# Tippoff · Post SV Nürnberg
+# Tippoff
 
-Tippspiel mit Spiel-Coins auf ausgewählte Wochenendspiele des Post SV Nürnberg (U14 bis Herren/Damen).
+Tippspiel mit Spiel-Coins auf ausgewählte Basketballspiele unseres Vereins am Wochenende (U14 bis Herren/Damen).
 Pro Wochenende 2–3 Spiele, getippt wird, wer gewinnt, ausgezahlt nach Pool-Quote mit Startpolster.
 Coins sind reines Spielgeld und lassen sich weder kaufen noch eintauschen.
 
@@ -26,8 +26,9 @@ npm install
 npm run dev
 ```
 
-Die App läuft dann auf http://localhost:5173. `web/.env` enthält nur öffentliche Werte (Projekt-URL und Publishable Key).
-Geheime Schlüssel gehören nie in das Repo.
+Die App läuft dann auf http://localhost:5173/Tippoff/, also unter demselben Pfad wie online.
+`web/.env` enthält nur öffentliche Werte (Projekt-URL und Publishable Key). Das Repo ist öffentlich,
+geheime Schlüssel gehören deshalb nie hinein.
 
 Weitere Befehle in `web/`:
 
@@ -37,4 +38,8 @@ Weitere Befehle in `web/`:
 
 ## Deploy
 
-Vercel, Projekt-Root `web/`, Framework „Vite“. `web/vercel.json` leitet alle App-Routen auf `index.html` um.
+GitHub Pages: https://jonthemaster.github.io/Tippoff/
+
+- Jeder Push auf `main` startet [.github/workflows/deploy.yml](.github/workflows/deploy.yml): `npm ci`, Lint, Build, Veröffentlichen.
+- Einmalig nötig: im Repo unter **Settings → Pages → Source** „GitHub Actions“ auswählen.
+- Pages kennt keine Umleitungen. Der Build legt deshalb `404.html` als Kopie der App an, damit Adressen wie `/Tippoff/rangliste` auch beim Neuladen funktionieren.

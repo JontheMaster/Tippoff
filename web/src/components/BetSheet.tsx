@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { DemoGame, Side } from '../data/demo'
-import { coins, fmtQuote } from '../lib/format'
+import { coins, fmtQuote, teamLabel } from '../lib/format'
 import { previewPayout } from '../lib/quote'
 import { Icon } from './Icon'
 
@@ -16,7 +16,7 @@ const MIN = 10
 
 export function BetSheet({ game, side, balance, onClose, onConfirm }: Props) {
   const [stake, setStake] = useState(Math.min(100, balance))
-  const team = side === 'home' ? game.home : game.guest
+  const team = teamLabel(side === 'home' ? game.home : game.guest)
   const stakeSide = side === 'home' ? game.stakeHome : game.stakeGuest
   const stakeOther = side === 'home' ? game.stakeGuest : game.stakeHome
   const { quote, payout } = previewPayout(stake, stakeSide, stakeOther)
@@ -47,7 +47,7 @@ export function BetSheet({ game, side, balance, onClose, onConfirm }: Props) {
           Tipp: {team} gewinnt
         </h3>
         <p className="sheet__sub">
-          {game.home} – {game.guest}
+          {teamLabel(game.home)} – {teamLabel(game.guest)}
         </p>
 
         <div className="stake">

@@ -1,5 +1,5 @@
 import type { DemoGame, Side } from '../data/demo'
-import { coins, fmtQuote, kickoff } from '../lib/format'
+import { coins, fmtQuote, kickoff, teamLabel } from '../lib/format'
 import { quote } from '../lib/quote'
 import { Icon } from './Icon'
 
@@ -58,8 +58,8 @@ export function GameCard({ game, onPick }: Props) {
             <span className="pick__share" style={{ width: `${share}%` }} />
             <span className="pick__team">
               <span className="pick__name">
-                {isPost && <i title="Post SV" />}
-                {s.name}
+                {isPost && <i title="Unser Team" />}
+                {teamLabel(s.name)}
               </span>
               <span className="pick__sub">
                 {mine ? `Dein Tipp · ${coins(game.myBet!.stake)} Coins` : `${share} % der Coins`}
