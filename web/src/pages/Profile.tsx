@@ -96,15 +96,6 @@ export function Profile() {
           </Link>
         </div>
       </section>
-
-      <section className="section">
-        <div className="glass note">
-          <Icon name="info" />
-          <span>
-            Coins sind reines Spielgeld. Man kann sie weder kaufen noch gegen Geld oder Preise eintauschen.
-          </span>
-        </div>
-      </section>
     </>
   )
 }

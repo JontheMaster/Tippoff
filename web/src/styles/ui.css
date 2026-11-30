@@ -3,7 +3,7 @@
   min-height: 100dvh;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: calc(var(--safe-top) + 8px) var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 32px);
+  padding: 0 var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 32px);
 }
 
 .topbar {
@@ -15,17 +15,16 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0 calc(var(--gutter) * -1);
-  padding: calc(var(--safe-top) + 10px) var(--gutter) 10px;
-  border-bottom: 1px solid transparent;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  /* Reicht auf dem iPhone bis unter die Statusleiste (black-translucent): Uhrzeit und Symbole stehen weiß auf Schwarz. */
+  padding: calc(var(--safe-top) + 12px) var(--gutter) 12px;
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  transition: box-shadow 0.2s ease;
 }
 
-/* Erst beim Scrollen bekommt die Kopfzeile einen Milchglas-Hintergrund. */
 .topbar[data-scrolled='true'] {
-  background: rgba(var(--bg-rgb), 0.82);
-  border-bottom-color: var(--hairline);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
+  box-shadow: 0 10px 30px -12px rgba(var(--ink-rgb), 0.45);
 }
 
 .brand {
@@ -51,7 +50,7 @@
   flex: none;
   display: block;
   border-radius: 9px;
-  box-shadow: 0 6px 16px -6px rgba(var(--ink-rgb), 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .avatar {
@@ -139,8 +138,9 @@
   height: 36px;
   padding: 0 12px 0 6px;
   border-radius: var(--r-pill);
-  background: var(--surface-solid);
-  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--on-ink);
   font-weight: 600;
 }
 
@@ -150,8 +150,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--ink);
-  color: var(--glow);
+  background: var(--accent);
+  color: var(--ink);
 }
 
 .coin svg {
@@ -218,7 +218,7 @@
 
 /* ---------- Rundenkopf ---------- */
 .round {
-  margin-top: 10px;
+  margin-top: 16px;
   padding: 18px 18px 16px;
 }
 
