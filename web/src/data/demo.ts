@@ -1,5 +1,5 @@
-// Beispieldaten für die Design-Vorschau (Etappe 0).
-// Ab Etappe 1/3 kommen echte Spiele, Quoten und Tipps aus Supabase.
+// Anzeigeformat einer Spielkarte plus Beispieldaten für Seiten, die noch keine echten Daten haben
+// (Tipps, Rangliste, Coins kommen mit Etappe 3).
 
 export type Side = 'home' | 'guest'
 
@@ -9,7 +9,7 @@ export interface DemoGame {
   league: string
   kickoff: string // ISO mit Zeitzone
   venue: string
-  postSide: Side
+  postSide: Side | 'both' // 'both' = Vereinsduell
   home: string
   guest: string
   stakeHome: number

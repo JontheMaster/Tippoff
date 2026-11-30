@@ -11,7 +11,7 @@ interface Props {
 export function GameCard({ game, onPick }: Props) {
   const { day, time } = kickoff(game.kickoff)
   const pot = game.stakeHome + game.stakeGuest
-  const isHome = game.postSide === 'home'
+  const sideChip = game.postSide === 'both' ? 'Vereinsduell' : game.postSide === 'home' ? 'Heimspiel' : 'Auswärts'
 
   const sides: { side: Side; name: string; stake: number; other: number }[] = [
     { side: 'home', name: game.home, stake: game.stakeHome, other: game.stakeGuest },
@@ -25,7 +25,7 @@ export function GameCard({ game, onPick }: Props) {
           <Icon name="bolt" />
           {game.team} · {game.league}
         </span>
-        <span className="chip chip--soft">{isHome ? 'Heimspiel' : 'Auswärts'}</span>
+        <span className="chip chip--soft">{sideChip}</span>
       </div>
 
       <div className="game__meta">
@@ -45,8 +45,8 @@ export function GameCard({ game, onPick }: Props) {
 
       {sides.map((s) => {
         const mine = game.myBet?.side === s.side
-        const share = pot > 0 ? Math.round((s.stake / pot) * 100) : 50
-        const isPost = s.side === game.postSide
+        const share = pot > 0 ? Math.round((s.stake / pot) * 100) : 0
+        const isPost = game.postSide === 'both' || s.side === game.postSide
         return (
           <button
             key={s.side}
@@ -62,7 +62,7 @@ export function GameCard({ game, onPick }: Props) {
                 {teamLabel(s.name)}
               </span>
               <span className="pick__sub">
-                {mine ? `Dein Tipp · ${coins(game.myBet!.stake)} Coins` : `${share} % der Coins`}
+                {mine ? `Dein Tipp · ${coins(game.myBet!.stake)} Coins` : pot > 0 ? `${share} % der Coins` : 'noch keine Tipps'}
               </span>
             </span>
             <span className="pick__quote">

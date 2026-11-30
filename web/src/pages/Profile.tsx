@@ -1,19 +1,42 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { useAuth } from '../lib/auth-context'
+import { supabase } from '../lib/supabase'
 
 export function Profile() {
+  const { session, isAdmin } = useAuth()
   const [reminder, setReminder] = useState(true)
 
   return (
     <>
       <div className="page-title">
         <h1>Profil</h1>
-        <p>Anmeldung mit Google, Apple oder E-Mail kommt in Etappe 3.</p>
+        <p>{session ? `Angemeldet als ${session.user.email}` : 'Du bist nicht angemeldet.'}</p>
       </div>
 
       <section className="section">
         <div className="glass list">
+          {session ? (
+            <button type="button" className="row row--link add-row" onClick={() => supabase.auth.signOut()}>
+              <span className="badge">
+                <Icon name="login" style={{ transform: 'scaleX(-1)' }} />
+              </span>
+              <span className="row__title">Abmelden</span>
+              <span />
+            </button>
+          ) : (
+            <Link to="/login" className="row row--link">
+              <span className="badge badge--ink">
+                <Icon name="login" />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div className="row__title">Anmelden oder Konto erstellen</div>
+                <div className="row__sub">Mit E-Mail und Passwort</div>
+              </div>
+              <Icon name="arrow" className="row__chevron" />
+            </Link>
+          )}
           <div className="row">
             <span className="badge badge--ink">
               <Icon name="bell" />
@@ -49,6 +72,18 @@ export function Profile() {
           <h2>Verwaltung</h2>
         </div>
         <div className="glass list">
+          {isAdmin && (
+            <Link to="/admin" className="row row--link">
+              <span className="badge badge--ink">
+                <Icon name="dice" />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div className="row__title">Runden verwalten</div>
+                <div className="row__sub">Spiele tauschen, neu würfeln, entfernen</div>
+              </div>
+              <Icon name="arrow" className="row__chevron" />
+            </Link>
+          )}
           <Link to="/spiele" className="row row--link">
             <span className="badge">
               <Icon name="calendar" />

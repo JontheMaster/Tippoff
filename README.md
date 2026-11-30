@@ -142,8 +142,8 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 
 - [x] **Etappe 0:** PWA-Gerüst, Design, Logo, Deploy
 - [x] **Etappe 1:** Daten-Sync aus TeamSL (Spiele, Hallen, Tabellen, Verlegungen) per Cron, Spielübersicht in der App
-- [ ] **Etappe 2:** Wochenrunden mit Auto-Vorschlag, Admin kann Spiele tauschen
-- [ ] **Etappe 3:** Anmeldung mit Einladungscode, Coins, Tipps, Abrechnung, Rangliste
+- [x] **Etappe 2:** Wochenrunden mit Auto-Vorschlag, Admin-Bereich zum Tauschen, Würfeln und Entfernen, Anmeldung per E-Mail
+- [ ] **Etappe 3:** Einladungscode, Google- und Apple-Login, Coins, Tipps, Abrechnung, Rangliste
 - [ ] **Etappe 4:** Donnerstags-Erinnerung, Absagen und Verlegungen, Feinschliff
 - [ ] **Später:** weitere Wettarten (Punktedifferenz, Über/Unter), Spielerstatistiken
 

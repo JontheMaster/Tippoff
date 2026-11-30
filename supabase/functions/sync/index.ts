@@ -1,7 +1,9 @@
-// Edge Function „sync“: holt Vereinsspiele, Hallen und Tabellen aus TeamSL und schreibt sie in die Datenbank.
+// Edge Function „sync“: holt Vereinsspiele, Hallen und Tabellen aus TeamSL, schreibt sie in die Datenbank
+// und hält die Wochenrunden aktuell (build-rounds.ts).
 // Aufruf per pg_cron (Header x-sync-secret, geprüft über public.sync_secret_ok).
 // Nur lesend gegenüber TeamSL; keine Personendaten (Schiris, Spieler) werden gespeichert.
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
+import { buildRounds } from './build-rounds.ts'
 import {
   normalize,
   pool,
@@ -136,10 +138,14 @@ Deno.serve(async (req) => {
       }
     })
 
+    // 4) Wochenrunden anlegen, bereinigen und auffüllen
+    const rounds = await buildRounds(db)
+
     await finish({ ok: true, matches: matches.length, venues, tables })
-    return json({ ok: true, matches: matches.length, moved: moved.length, venues, tables })
+    return json({ ok: true, matches: matches.length, moved: moved.length, venues, tables, rounds })
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e)
+    // Supabase-Fehler sind keine Error-Instanzen, haben aber ein message-Feld
+    const message = e instanceof Error ? e.message : ((e as { message?: string })?.message ?? JSON.stringify(e))
     console.error('Sync fehlgeschlagen:', message)
     await finish({ ok: false, error: message.slice(0, 500) })
     return json({ ok: false, error: message }, 500)

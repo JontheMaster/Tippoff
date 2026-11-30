@@ -49,6 +49,16 @@ const paths = {
   bell: <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4a2 2 0 0 0 4 0" />,
   share: <path d="M12 15V4m0 0L8 8m4-4 4 4M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6" />,
   arrow: <path d="M7 17 17 7m0 0H9m8 0v8" />,
+  dice: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" strokeWidth={2.6} />
+    </>
+  ),
+  swap: <path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3" />,
+  trash: <path d="M5 7h14M10 7V5h4v2m-7 0 1 12h8l1-12M10 11v5m4-5v5" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  login: <path d="M10 6H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4m3-11 5 5-5 5m5-5H9" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   google: (

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { byWeekend, useCandidates, useLastSync, type Candidate } from '../lib/data'
-import { kickoff, teamLabel } from '../lib/format'
+import { useCandidates, useLastSync, type Candidate } from '../lib/data'
+import { kickoff } from '../lib/format'
+import { byWeekend, opponentLabel, ourLabel, weekendTitle } from '../lib/labels'
 
-const rangeFmt = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' })
 const dateTimeFmt = new Intl.DateTimeFormat('de-DE', {
   weekday: 'short',
   day: 'numeric',
@@ -13,27 +13,13 @@ const dateTimeFmt = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin',
 })
 
-function weekendTitle(fridayIso: string) {
-  const fri = new Date(`${fridayIso}T12:00:00Z`)
-  const sun = new Date(fri.getTime() + 2 * 86400_000)
-  const [d1] = rangeFmt.format(fri).split('.')
-  return `${d1}.–${rangeFmt.format(sun)}`
-}
-
 function GameRow({ g }: { g: Candidate }) {
   const { day, time } = kickoff(g.kickoff_at)
-  const ours = g.our_side === 'guest' ? g.guest_short : g.home_short
-  const opponent =
-    g.our_side === 'both'
-      ? `${g.home_short} vs. ${g.guest_short}`
-      : g.our_side === 'home'
-        ? `vs. ${teamLabel(g.guest_name)}`
-        : `bei ${teamLabel(g.home_name)}`
   return (
     <div className="row">
-      <span className="badge badge--ink team-badge">{g.our_side === 'both' ? '⇄' : ours}</span>
+      <span className="badge badge--ink team-badge">{g.our_side === 'both' ? '⇄' : ourLabel(g)}</span>
       <div style={{ minWidth: 0 }}>
-        <div className="row__title">{opponent}</div>
+        <div className="row__title">{g.our_side === 'both' ? ourLabel(g) : opponentLabel(g)}</div>
         <div className="row__sub">
           {g.class_name ?? g.league_name}
           {g.venue?.name ? ` · ${g.venue.name}` : ''}
