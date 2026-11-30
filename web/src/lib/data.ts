@@ -132,3 +132,147 @@ export function useRounds() {
     return { data: { rounds: r.data ?? [], games: g.data ?? [] }, error: null }
   })
 }
+
+// ------------------------------------------------------------------ Etappe 3: Tipps, Töpfe, Einstellungen
+
+export interface Settings {
+  house_seed: number
+  min_stake: number
+  start_coins: number
+  weekly_coins: number
+  games_per_round: number
+}
+
+export function useSettings() {
+  return useQuery<Settings>(() =>
+    supabase.from('settings').select('house_seed, min_stake, start_coins, weekly_coins, games_per_round').single<Settings>(),
+  )
+}
+
+export interface Pool {
+  round_game_id: number
+  stake_home: number
+  stake_guest: number
+  tips: number
+}
+
+export interface BetRow {
+  round_game_id: number
+  side: 'home' | 'guest'
+  stake: number
+}
+
+export interface PublicBetRow extends BetRow {
+  nickname: string
+  is_me: boolean
+}
+
+/** Töpfe einer Runde, eigene Tipps und (für begonnene Spiele) die Tipps aller. */
+export function useRoundDetails(roundId: number | undefined, userId: string | undefined, lockedIds: number[], key: number) {
+  return useQuery<{ pools: Pool[]; mine: BetRow[]; everyone: PublicBetRow[] }>(async () => {
+    if (!roundId) return { data: { pools: [], mine: [], everyone: [] }, error: null }
+    const pools = await supabase.rpc('round_pools', { p_round_id: roundId })
+    if (pools.error) return { data: null, error: pools.error }
+    const poolRows = (pools.data ?? []) as Pool[]
+    let mine: BetRow[] = []
+    let everyone: PublicBetRow[] = []
+    if (userId) {
+      const ids = poolRows.map((p) => p.round_game_id)
+      const m = await supabase
+        .from('bets')
+        .select('round_game_id, side, stake')
+        .eq('user_id', userId)
+        .eq('status', 'open')
+        .in('round_game_id', ids.length ? ids : [-1])
+        .returns<BetRow[]>()
+      if (m.error) return { data: null, error: m.error }
+      mine = m.data ?? []
+      if (lockedIds.length) {
+        const e = await supabase
+          .from('public_bets_view')
+          .select('round_game_id, nickname, side, stake, is_me')
+          .in('round_game_id', lockedIds)
+          .neq('status', 'refunded')
+          .returns<PublicBetRow[]>()
+        if (e.error) return { data: null, error: e.error }
+        everyone = e.data ?? []
+      }
+    }
+    return { data: { pools: poolRows, mine, everyone }, error: null }
+  }, `${roundId}-${userId}-${lockedIds.join(',')}-${key}`)
+}
+
+export interface MyBet {
+  id: number
+  round_game_id: number
+  side: 'home' | 'guest'
+  stake: number
+  status: 'open' | 'won' | 'lost' | 'refunded'
+  payout: number | null
+  refund_reason: string | null
+  weekend_start: string
+  kickoff_at: string
+  match_status: 'scheduled' | 'finished' | 'cancelled'
+  result_home: number | null
+  result_guest: number | null
+  our_side: 'home' | 'guest' | 'both'
+  class_name: string | null
+  league_name: string
+  home_name: string
+  home_short: string | null
+  guest_name: string
+  guest_short: string | null
+}
+
+export interface LedgerRow {
+  id: number
+  amount: number
+  reason: 'start' | 'weekly' | 'floor' | 'bet' | 'payout' | 'refund' | 'correction'
+  note: string | null
+  created_at: string
+}
+
+export function useMyBets(userId: string | undefined) {
+  return useQuery<{ bets: MyBet[]; ledger: LedgerRow[] }>(async () => {
+    if (!userId) return { data: { bets: [], ledger: [] }, error: null }
+    const b = await supabase.from('my_bets_view').select('*').order('kickoff_at', { ascending: false }).limit(60).returns<MyBet[]>()
+    if (b.error) return { data: null, error: b.error }
+    const l = await supabase
+      .from('ledger')
+      .select('id, amount, reason, note, created_at')
+      .order('created_at', { ascending: false })
+      .limit(40)
+      .returns<LedgerRow[]>()
+    if (l.error) return { data: null, error: l.error }
+    return { data: { bets: b.data ?? [], ledger: l.data ?? [] }, error: null }
+  }, userId ?? 'anon')
+}
+
+export interface LeaderRow {
+  nickname: string
+  coins: number
+  week: number
+  is_me: boolean
+}
+
+export function useLeaderboard(userId: string | undefined) {
+  return useQuery<LeaderRow[]>(async () => {
+    if (!userId) return { data: [], error: null }
+    const res = await supabase.rpc('leaderboard')
+    return { data: (res.data ?? []) as LeaderRow[], error: res.error }
+  }, userId ?? 'anon')
+}
+
+export interface InviteCode {
+  code: string
+  uses_left: number
+  note: string | null
+  created_at: string
+}
+
+export function useInvites(enabled: boolean, key: number) {
+  return useQuery<InviteCode[]>(async () => {
+    if (!enabled) return { data: [], error: null }
+    return supabase.from('invite_codes').select('code, uses_left, note, created_at').order('created_at', { ascending: false }).returns<InviteCode[]>()
+  }, `${enabled}-${key}`)
+}

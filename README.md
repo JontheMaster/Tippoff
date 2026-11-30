@@ -131,6 +131,8 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 - Die Edge Function [`sync`](supabase/functions/sync) holt Spiele, Hallen und Tabellen. `pg_cron` ruft sie Fr–So alle 15 Minuten auf, Mo–Do stündlich.
 - Der Aufruf weist sich mit einem Geheimnis aus dem Supabase-Vault aus (`sync_secret`, zusätzlich `project_url`). Beide werden einmalig per `vault.create_secret(...)` angelegt und stehen nie im Repo.
 - Die reine Sync-Logik (Zeitzonen, Kurznamen, Hauptliga, Status) ist in `teamsl.ts` gekapselt und wird mit `npm test` geprüft.
+- Tippen, Abrechnung, Erstattungen und Wochengeld laufen ausschließlich in Postgres-Funktionen (`place_bet`, `settle_due`, `weekly_allowance` …). Das Guthaben ist die Summe des Buchungsjournals `ledger`.
+- Anmeldung: Supabase Auth mit E-Mail/Passwort und Google. Für Google braucht es einen OAuth-Client in der Google Cloud Console; Client-ID und Secret werden im Supabase-Dashboard unter Authentication → Providers → Google eingetragen.
 
 ## Daten & Datenschutz
 
@@ -143,7 +145,7 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 - [x] **Etappe 0:** PWA-Gerüst, Design, Logo, Deploy
 - [x] **Etappe 1:** Daten-Sync aus TeamSL (Spiele, Hallen, Tabellen, Verlegungen) per Cron, Spielübersicht in der App
 - [x] **Etappe 2:** Wochenrunden mit Auto-Vorschlag, Admin-Bereich zum Tauschen, Würfeln und Entfernen, Anmeldung per E-Mail
-- [ ] **Etappe 3:** Einladungscode, Google- und Apple-Login, Coins, Tipps, Abrechnung, Rangliste
+- [x] **Etappe 3:** Einladungscode und Spitzname, Google-Login, Coins mit Buchungsjournal, Tipps, automatische Abrechnung, Rangliste
 - [ ] **Etappe 4:** Donnerstags-Erinnerung, Absagen und Verlegungen, Feinschliff
 - [ ] **Später:** weitere Wettarten (Punktedifferenz, Über/Unter), Spielerstatistiken
 

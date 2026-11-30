@@ -2,17 +2,22 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { useAuth } from '../lib/auth-context'
+import { coins } from '../lib/format'
 import { supabase } from '../lib/supabase'
 
 export function Profile() {
-  const { session, isAdmin } = useAuth()
+  const { session, profile, isAdmin, balance } = useAuth()
   const [reminder, setReminder] = useState(true)
 
   return (
     <>
       <div className="page-title">
-        <h1>Profil</h1>
-        <p>{session ? `Angemeldet als ${session.user.email}` : 'Du bist nicht angemeldet.'}</p>
+        <h1>{profile ? profile.nickname : 'Profil'}</h1>
+        <p>
+          {session
+            ? `${profile && balance != null ? `${coins(balance)} Coins · ` : ''}angemeldet als ${session.user.email}`
+            : 'Du bist nicht angemeldet.'}
+        </p>
       </div>
 
       <section className="section">
@@ -32,7 +37,7 @@ export function Profile() {
               </span>
               <div style={{ minWidth: 0 }}>
                 <div className="row__title">Anmelden oder Konto erstellen</div>
-                <div className="row__sub">Mit E-Mail und Passwort</div>
+                <div className="row__sub">Mit Google oder E-Mail</div>
               </div>
               <Icon name="arrow" className="row__chevron" />
             </Link>

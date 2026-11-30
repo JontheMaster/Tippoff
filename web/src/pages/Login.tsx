@@ -13,7 +13,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
 
-  if (session) return <Navigate to="/profil" replace />
+  if (session) return <Navigate to="/" replace />
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -24,10 +24,20 @@ export function Login() {
     const res =
       mode === 'signin'
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/profil` } })
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/willkommen` } })
     setBusy(false)
     if (res.error) return setError(authErrorText(res.error.message))
     if (mode === 'signup' && !res.data.session) setSent(true)
+  }
+
+  const google = async () => {
+    setError(null)
+    // Redirect statt Popup: funktioniert auch in der installierten iPhone-App
+    const { error: err } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/` },
+    })
+    if (err) setError(authErrorText(err.message))
   }
 
   return (
@@ -37,7 +47,7 @@ export function Login() {
           <Icon name="arrow" style={{ transform: 'rotate(-135deg)' }} /> Profil
         </Link>
         <h1>{mode === 'signin' ? 'Anmelden' : 'Konto erstellen'}</h1>
-        <p>Google, Apple und Einladungscodes kommen mit dem Tippen. Bis dahin geht es mit E-Mail und Passwort.</p>
+        <p>Mit Google oder mit E-Mail und Passwort. Beim ersten Mal brauchst du deinen Einladungscode.</p>
       </div>
 
       {sent ? (
@@ -47,6 +57,10 @@ export function Login() {
         </div>
       ) : (
         <form className="glass form" onSubmit={submit} noValidate>
+          <button type="button" className="btn btn--ghost btn--block" onClick={google}>
+            <Icon name="google" /> Mit Google anmelden
+          </button>
+          <div className="divider">oder mit E-Mail</div>
           <label className="field">
             <span>E-Mail</span>
             <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

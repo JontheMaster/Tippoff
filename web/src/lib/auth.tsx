@@ -1,31 +1,46 @@
 import type { Session } from '@supabase/supabase-js'
-import { useEffect, useState, type ReactNode } from 'react'
-import { AuthContext, type AuthState } from './auth-context'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { AuthContext, type AuthState, type Profile } from './auth-context'
 import { supabase } from './supabase'
 
+type Loaded = Omit<AuthState, 'refresh'>
+
+async function loadFor(session: Session | null): Promise<Loaded> {
+  if (!session) return { session: null, profile: null, isAdmin: false, balance: null, loading: false }
+  const [admin, prof, bal] = await Promise.all([
+    supabase.rpc('is_admin'),
+    supabase.from('profiles').select('id, nickname').eq('id', session.user.id).maybeSingle<Profile>(),
+    supabase.rpc('my_balance'),
+  ])
+  return {
+    session,
+    profile: prof.data ?? null,
+    isAdmin: admin.data === true,
+    balance: typeof bal.data === 'number' ? bal.data : null,
+    loading: false,
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ session: null, isAdmin: false, loading: true })
+  const [state, setState] = useState<Loaded>({ session: null, profile: null, isAdmin: false, balance: null, loading: true })
+  const sessionRef = useRef<Session | null>(null)
+
+  const apply = useCallback(async (session: Session | null) => {
+    sessionRef.current = session
+    const next = await loadFor(session)
+    if (sessionRef.current === session) setState(next)
+  }, [])
 
   useEffect(() => {
-    let alive = true
-    const apply = async (session: Session | null) => {
-      let isAdmin = false
-      if (session) {
-        const { data } = await supabase.rpc('is_admin')
-        isAdmin = data === true
-      }
-      if (alive) setState({ session, isAdmin, loading: false })
-    }
     supabase.auth.getSession().then(({ data }) => apply(data.session))
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       // Nicht direkt im Callback awaiten (Supabase-Empfehlung), sondern entkoppelt laden.
       setTimeout(() => apply(session), 0)
     })
-    return () => {
-      alive = false
-      sub.subscription.unsubscribe()
-    }
-  }, [])
+    return () => sub.subscription.unsubscribe()
+  }, [apply])
 
-  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>
+  const refresh = useCallback(() => apply(sessionRef.current), [apply])
+
+  return <AuthContext.Provider value={{ ...state, refresh }}>{children}</AuthContext.Provider>
 }

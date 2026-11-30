@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { useAuth } from '../lib/auth-context'
-import { useRounds, type Candidate, type Round, type RoundGame } from '../lib/data'
+import { useInvites, useRounds, type Candidate, type Round, type RoundGame } from '../lib/data'
 import { kickoff } from '../lib/format'
 import { opponentLabel, ourLabel, weekendTitle } from '../lib/labels'
 import { supabase } from '../lib/supabase'
@@ -22,6 +22,9 @@ export function Admin() {
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const taken = useMemo(() => new Set((data?.games ?? []).map((g) => g.match_id)), [data])
+  const [inviteTick, setInviteTick] = useState(0)
+  const invites = useInvites(isAdmin, inviteTick)
+  const [uses, setUses] = useState(10)
 
   useEffect(() => {
     if (!toast) return
@@ -64,6 +67,38 @@ export function Admin() {
     setChooser(null)
     setToast(success)
     reload()
+  }
+
+  const createInvite = async () => {
+    setBusy(true)
+    const { data: code, error: err } = await supabase.rpc('admin_create_invite', { p_uses: uses })
+    setBusy(false)
+    if (err) return setToast(err.message)
+    setInviteTick((t) => t + 1)
+    try {
+      await navigator.clipboard.writeText(String(code))
+      setToast(`Code ${code} erstellt und kopiert.`)
+    } catch {
+      setToast(`Code ${code} erstellt.`)
+    }
+  }
+
+  const copyInvite = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code)
+      setToast('Code kopiert.')
+    } catch {
+      setToast(code)
+    }
+  }
+
+  const disableInvite = async (code: string) => {
+    setBusy(true)
+    const { error: err } = await supabase.rpc('admin_disable_invite', { p_code: code })
+    setBusy(false)
+    if (err) return setToast(err.message)
+    setInviteTick((t) => t + 1)
+    setToast('Code gesperrt.')
   }
 
   const rounds = data?.rounds ?? []
@@ -157,6 +192,63 @@ export function Admin() {
           </section>
         )
       })}
+
+      <section className="section">
+        <div className="section__head">
+          <h2>Einladungscodes</h2>
+          <span>{(invites.data ?? []).filter((i) => i.uses_left > 0).length} aktiv</span>
+        </div>
+        <div className="glass list">
+          <div className="row">
+            <span className="badge badge--ink">
+              <Icon name="plus" />
+            </span>
+            <label className="row__title invite-uses">
+              Neuer Code für
+              <input
+                type="number"
+                min={1}
+                max={100}
+                value={uses}
+                onChange={(e) => setUses(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
+                aria-label="Anzahl Personen"
+              />
+              Personen
+            </label>
+            <button type="button" className="btn btn--ink btn--sm" disabled={busy} onClick={createInvite}>
+              Erstellen
+            </button>
+          </div>
+          {(invites.data ?? []).map((i) => (
+            <div className="row" key={i.code}>
+              <span className="badge">
+                <Icon name="ticket" />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div className="row__title mono">{i.code}</div>
+                <div className="row__sub">{i.uses_left > 0 ? `noch ${i.uses_left}× einlösbar` : 'aufgebraucht oder gesperrt'}</div>
+              </div>
+              <div className="actions">
+                <button type="button" className="icon-btn" aria-label="Kopieren" title="Kopieren" onClick={() => copyInvite(i.code)}>
+                  <Icon name="share" />
+                </button>
+                {i.uses_left > 0 && (
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--danger"
+                    aria-label="Sperren"
+                    title="Sperren"
+                    disabled={busy}
+                    onClick={() => disableInvite(i.code)}
+                  >
+                    <Icon name="close" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {chooser && (
         <ChooserSheet

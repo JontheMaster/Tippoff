@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { DemoGame } from '../data/demo'
+import type { GameView } from '../lib/game'
 import { kickoff } from '../lib/format'
 
 interface Props {
   label: string
   title: string
-  games: DemoGame[]
+  games: GameView[]
   demo?: boolean
 }
 

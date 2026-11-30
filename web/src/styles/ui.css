@@ -1038,3 +1038,101 @@
   gap: 10px;
   margin-top: 22px;
 }
+
+/* ---------- Etappe 3 ---------- */
+.note--link {
+  color: var(--text);
+}
+
+.note--link b {
+  color: var(--accent-strong);
+}
+
+.note a {
+  color: var(--accent-strong);
+  font-weight: 550;
+}
+
+.coins--login {
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+
+.coins--login svg {
+  width: 16px;
+  height: 16px;
+}
+
+.game--locked .pick {
+  cursor: default;
+}
+
+.pick--winner:not(.pick--mine) {
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+.pick--winner .pick__quote small {
+  color: var(--accent-strong);
+  font-weight: 650;
+}
+
+.pick--mine.pick--winner .pick__quote small {
+  color: var(--glow);
+}
+
+.bets-list {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: rgba(var(--ink-rgb), 0.03);
+  font-size: 12.5px;
+  color: var(--text-2);
+  display: grid;
+  gap: 4px;
+}
+
+.bets-list b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hairline-strong);
+}
+
+.btn--sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.invite-uses {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  white-space: normal;
+}
+
+.invite-uses input {
+  width: 52px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 9px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-solid);
+  text-align: center;
+  font-size: 16px;
+}

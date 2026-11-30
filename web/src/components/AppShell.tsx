@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../lib/auth-context'
 import { coins } from '../lib/format'
-import { demoBalance } from '../data/demo'
 import { Icon, Logo, type IconName } from './Icon'
 
 const tabs: { to: string; label: string; icon: IconName }[] = [
@@ -12,7 +12,10 @@ const tabs: { to: string; label: string; icon: IconName }[] = [
 ]
 
 export function AppShell() {
+  const { session, profile, balance, loading } = useAuth()
   const [scrolled, setScrolled] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4)
@@ -21,19 +24,36 @@ export function AppShell() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Angemeldet, aber noch ohne Profil: zuerst Einladungscode und Spitzname
+  useEffect(() => {
+    if (!loading && session && !profile && !['/willkommen', '/login'].includes(location.pathname)) {
+      navigate('/willkommen', { replace: true })
+    }
+  }, [loading, session, profile, location.pathname, navigate])
+
   return (
     <div className="app">
       <header className="topbar" data-scrolled={scrolled}>
-        <div className="brand">
+        <Link to="/" className="brand">
           <Logo />
           <span>Tippoff</span>
-        </div>
-        <div className="coins" aria-label={`Guthaben: ${coins(demoBalance)} Coins`}>
-          <span className="coin">
-            <Icon name="coin" />
-          </span>
-          <span className="num">{coins(demoBalance)}</span>
-        </div>
+        </Link>
+        {profile && balance != null ? (
+          <Link to="/wetten" className="coins" aria-label={`Guthaben: ${coins(balance)} Coins`}>
+            <span className="coin">
+              <Icon name="coin" />
+            </span>
+            <span className="num">{coins(balance)}</span>
+          </Link>
+        ) : (
+          !loading &&
+          !session && (
+            <Link to="/login" className="coins coins--login">
+              <Icon name="login" />
+              Anmelden
+            </Link>
+          )
+        )}
       </header>
 
       <main>
