@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev-dist/
+.vercel/
+*.local
+.env.local
+.DS_Store
+Thumbs.db
+supabase/.temp/
+supabase/.branches/
+.claude/settings.local.json
