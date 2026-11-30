@@ -887,3 +887,50 @@
     opacity: 0;
   }
 }
+
+/* ---------- Spielübersicht ---------- */
+.team-badge {
+  width: 76px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row--link {
+  transition: background-color 0.15s ease;
+}
+
+.row--link:hover {
+  background: rgba(var(--accent-rgb), 0.05);
+}
+
+.row__chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--accent-strong);
+}
+
+.back-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+.muted-line {
+  margin-top: 24px;
+  color: var(--text-3);
+  text-align: center;
+}

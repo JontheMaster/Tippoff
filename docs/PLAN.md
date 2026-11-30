@@ -77,7 +77,7 @@ TeamSL-API ──(pg_cron → Edge Function "sync")──► Supabase Postgres
   | noch keine Wetten | 2,00 | 2,00 |
   | 4 × 100 auf A, 1 × 100 auf B | 1,40 | 3,50 |
   | alle 5 × 100 auf A | 1,17 | 7,00 |
-  | 20 Leute, 1.400 auf A, 600 auf B | 1,46 | 3,14 |
+  | 20 Leute, 1.400 auf A, 600 auf B | 1,47 | 3,14 |
 - Effekt: Ein Gewinner bekommt **immer mehr zurück als gesetzt**, auch wenn alle dasselbe tippen. Mit wachsender Gruppe fällt das Polster kaum noch ins Gewicht und es wird ein echter Pool. Das Haus „zahlt“ höchstens S pro Spiel. Bei Spielgeld ist das egal.
 - Die App zeigt die **aktuelle** Quote mit dem Hinweis „endgültig zum Anwurf“. Wer auf wen gesetzt hat, sehen die anderen **erst ab Anwurf** (per RLS erzwungen). Vorher sieht man nur Topf und Quote.
 - Abrechnung, sobald `result` da ist. Basketball kennt kein Unentschieden. Ändert sich das Ergebnis nachträglich, wird storniert und neu gebucht. Fehlt das Ergebnis 72 h nach Anwurf, kann der Admin es eintragen oder das Spiel annullieren.

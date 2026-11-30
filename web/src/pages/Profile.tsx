@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 
 export function Profile() {
@@ -40,6 +41,24 @@ export function Profile() {
             </div>
             <span />
           </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section__head">
+          <h2>Verwaltung</h2>
+        </div>
+        <div className="glass list">
+          <Link to="/spiele" className="row row--link">
+            <span className="badge">
+              <Icon name="calendar" />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div className="row__title">Spielübersicht</div>
+              <div className="row__sub">Alle tippbaren Spiele der nächsten Wochenenden</div>
+            </div>
+            <Icon name="arrow" className="row__chevron" />
+          </Link>
         </div>
       </section>
 

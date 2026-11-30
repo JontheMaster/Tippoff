@@ -61,7 +61,7 @@ Auszahlung    = Einsatz × Quote
 | noch keine Tipps | 2,00 | 2,00 |
 | 4 × 100 auf A, 1 × 100 auf B | 1,40 | 3,50 |
 | alle 5 × 100 auf A | 1,17 | 7,00 |
-| 20 Leute: 1.400 auf A, 600 auf B | 1,46 | 3,14 |
+| 20 Leute: 1.400 auf A, 600 auf B | 1,47 | 3,14 |
 
 Wer richtig liegt, bekommt also **immer mehr zurück als gesetzt**, auch wenn alle dasselbe tippen. Je mehr Leute mitspielen, desto weniger fällt das Polster ins Gewicht und desto mehr wird es ein echter Pool.
 
@@ -125,6 +125,13 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 - Die App läuft unter der Subdomain **tippoff.jonathansommerer.me** (Settings → Pages → Custom domain, CNAME beim Domain-Anbieter).
 - GitHub Pages kennt keine Umleitungen. Der Build legt deshalb eine `404.html` als Kopie der App an, damit Adressen wie `/rangliste` auch beim Neuladen funktionieren.
 
+### Backend (Supabase)
+
+- Schema, Rechte und Cron-Jobs liegen als Migrationen in [`supabase/migrations/`](supabase/migrations).
+- Die Edge Function [`sync`](supabase/functions/sync) holt Spiele, Hallen und Tabellen. `pg_cron` ruft sie Fr–So alle 15 Minuten auf, Mo–Do stündlich.
+- Der Aufruf weist sich mit einem Geheimnis aus dem Supabase-Vault aus (`sync_secret`, zusätzlich `project_url`). Beide werden einmalig per `vault.create_secret(...)` angelegt und stehen nie im Repo.
+- Die reine Sync-Logik (Zeitzonen, Kurznamen, Hauptliga, Status) ist in `teamsl.ts` gekapselt und wird mit `npm test` geprüft.
+
 ## Daten & Datenschutz
 
 - Spieldaten kommen aus der öffentlichen, inoffiziellen REST-Schnittstelle von basketball-bund.net (TeamSL). Abgefragt wird **nur lesend**, über einen serverseitigen Job mit Cache, nie direkt aus dem Browser.
@@ -134,7 +141,7 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 ## Roadmap
 
 - [x] **Etappe 0:** PWA-Gerüst, Design, Logo, Deploy
-- [ ] **Etappe 1:** Daten-Sync aus TeamSL, Teams und Spiele in der Datenbank
+- [x] **Etappe 1:** Daten-Sync aus TeamSL (Spiele, Hallen, Tabellen, Verlegungen) per Cron, Spielübersicht in der App
 - [ ] **Etappe 2:** Wochenrunden mit Auto-Vorschlag, Admin kann Spiele tauschen
 - [ ] **Etappe 3:** Anmeldung mit Einladungscode, Coins, Tipps, Abrechnung, Rangliste
 - [ ] **Etappe 4:** Donnerstags-Erinnerung, Absagen und Verlegungen, Feinschliff

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
+import { Candidates } from './pages/Candidates'
 import { Leaderboard } from './pages/Leaderboard'
 import { MyBets } from './pages/MyBets'
 import { Profile } from './pages/Profile'
@@ -14,6 +15,7 @@ export default function App() {
           <Route path="wetten" element={<MyBets />} />
           <Route path="rangliste" element={<Leaderboard />} />
           <Route path="profil" element={<Profile />} />
+          <Route path="spiele" element={<Candidates />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
