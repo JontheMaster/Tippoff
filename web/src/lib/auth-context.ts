@@ -4,6 +4,10 @@ import { createContext, useContext } from 'react'
 export interface Profile {
   id: string
   nickname: string
+  remind_thursday: boolean
+  notify_results: boolean
+  notify_deadline: boolean
+  email_fallback: boolean
 }
 
 export interface AuthState {

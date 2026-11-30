@@ -53,6 +53,8 @@ export default defineConfig({
         // Offline-Start der App. Supabase-Aufrufe (Quoten, Guthaben) gehen immer live ans Netz.
         navigateFallback: `${BASE}index.html`,
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // Push-Nachrichten anzeigen und beim Antippen die App öffnen (public/push-sw.js)
+        importScripts: ['push-sw.js'],
         // Nur lateinische Schrift-Subsets offline vorhalten, 404.html ist nur für GitHub Pages da.
         globIgnores: ['**/*cyrillic*', '**/*vietnamese*', '**/*symbols*', '404.html'],
       },

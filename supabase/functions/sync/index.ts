@@ -69,8 +69,24 @@ Deno.serve(async (req) => {
     if (r.error) throw r.error
     r = await db.from('teams').upsert(teams.map((t) => ({ ...t, updated_at: now })), { onConflict: 'team_permanent_id' })
     if (r.error) throw r.error
-    r = await db.from('matches').upsert(matches.map((m) => ({ ...m, synced_at: now })), { onConflict: 'match_id' })
+    // Vom Admin eingetragene Ergebnisse nicht mit „noch offen“ überschreiben; ein offizielles Ergebnis gewinnt
+    const { data: manual, error: mErr } = await db.from('matches').select('match_id').eq('result_manual', true).in('match_id', ids)
+    if (mErr) throw mErr
+    const manualIds = new Set((manual ?? []).map((m) => m.match_id as number))
+    const keepManual = matches.filter((m) => manualIds.has(m.match_id) && m.status === 'scheduled')
+    const regular = matches
+      .filter((m) => !keepManual.includes(m))
+      .map((m) => ({ ...m, result_manual: false, synced_at: now }))
+    r = await db.from('matches').upsert(regular, { onConflict: 'match_id' })
     if (r.error) throw r.error
+    if (keepManual.length) {
+      const rows = keepManual.map(({ status: _s, result_home: _h, result_guest: _g, result_confirmed: _c, cancelled_reason: _r, ...rest }) => ({
+        ...rest,
+        synced_at: now,
+      }))
+      r = await db.from('matches').upsert(rows, { onConflict: 'match_id' })
+      if (r.error) throw r.error
+    }
     if (moved.length) {
       r = await db.from('match_history').insert(moved)
       if (r.error) throw r.error

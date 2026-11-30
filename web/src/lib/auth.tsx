@@ -9,7 +9,11 @@ async function loadFor(session: Session | null): Promise<Loaded> {
   if (!session) return { session: null, profile: null, isAdmin: false, balance: null, loading: false }
   const [admin, prof, bal] = await Promise.all([
     supabase.rpc('is_admin'),
-    supabase.from('profiles').select('id, nickname').eq('id', session.user.id).maybeSingle<Profile>(),
+    supabase
+      .from('profiles')
+      .select('id, nickname, remind_thursday, notify_results, notify_deadline, email_fallback')
+      .eq('id', session.user.id)
+      .maybeSingle<Profile>(),
     supabase.rpc('my_balance'),
   ])
   return {

@@ -141,11 +141,18 @@ export interface Settings {
   start_coins: number
   weekly_coins: number
   games_per_round: number
+  reminder_hour: number
+  vapid_public_key: string | null
 }
 
-export function useSettings() {
-  return useQuery<Settings>(() =>
-    supabase.from('settings').select('house_seed, min_stake, start_coins, weekly_coins, games_per_round').single<Settings>(),
+export function useSettings(key = 0) {
+  return useQuery<Settings>(
+    () =>
+      supabase
+        .from('settings')
+        .select('house_seed, min_stake, start_coins, weekly_coins, games_per_round, reminder_hour, vapid_public_key')
+        .single<Settings>(),
+    String(key),
   )
 }
 
@@ -274,5 +281,27 @@ export function useInvites(enabled: boolean, key: number) {
   return useQuery<InviteCode[]>(async () => {
     if (!enabled) return { data: [], error: null }
     return supabase.from('invite_codes').select('code, uses_left, note, created_at').order('created_at', { ascending: false }).returns<InviteCode[]>()
+  }, `${enabled}-${key}`)
+}
+
+export interface MissingResult {
+  round_game_id: number
+  match_id: number
+  kickoff_at: string
+  our_side: 'home' | 'guest' | 'both'
+  home_name: string
+  home_short: string | null
+  guest_name: string
+  guest_short: string | null
+  class_name: string | null
+  league_name: string
+  open_bets: number
+}
+
+/** Angepfiffene Rundenspiele ohne Ergebnis (für den Admin). */
+export function useMissingResults(enabled: boolean, key: number) {
+  return useQuery<MissingResult[]>(async () => {
+    if (!enabled) return { data: [], error: null }
+    return supabase.from('results_missing_view').select('*').order('kickoff_at', { ascending: false }).returns<MissingResult[]>()
   }, `${enabled}-${key}`)
 }
