@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { BetSheet } from '../components/BetSheet'
 import { GameCard } from '../components/GameCard'
-import { Icon, Orb } from '../components/Icon'
+import { Icon } from '../components/Icon'
+import { RoundHeader } from '../components/RoundHeader'
 import { demoBalance, demoRound, demoUpcoming, type DemoGame, type Side } from '../data/demo'
 import { coins } from '../lib/format'
 
@@ -16,50 +17,15 @@ export function Weekend() {
   }, [toast])
 
   const games = demoRound.games
-  const open = games.filter((g) => !g.myBet).length
 
   return (
     <>
-      <section className="hero">
-        <div className="hero__head">
-          <span className="chip">
-            <Icon name="bolt" />
-            {demoRound.label} · {demoRound.range}
-          </span>
-          <span className="chip chip--warn">Vorschau · Beispieldaten</span>
-        </div>
-        <div className="hero__orb">
-          <Orb xl />
-        </div>
-        <h1>
-          Drei Spiele.
-          <br />
-          <em>Dein Riecher.</em>
-        </h1>
-        <p>Tippe, wer gewinnt. Wettschluss ist jeweils der Anwurf.</p>
-
-        <div className="stats">
-          <div className="glass stat">
-            <span>Guthaben</span>
-            <strong className="num">{coins(demoBalance)}</strong>
-          </div>
-          <div className="glass stat">
-            <span>Offen</span>
-            <strong className="num">
-              {open}/{games.length}
-            </strong>
-          </div>
-          <div className="glass stat">
-            <span>Platz</span>
-            <strong className="num">3.</strong>
-          </div>
-        </div>
-      </section>
+      <RoundHeader label={`${demoRound.label} · Wochenende`} title={demoRound.title} games={games} demo />
 
       <section className="section">
         <div className="section__head">
-          <h2>Dieses Wochenende</h2>
-          <span>{games.length} Spiele</span>
+          <h2>Spiele</h2>
+          <span>Tippe, wer gewinnt</span>
         </div>
         <div className="stack">
           {games.map((g) => (

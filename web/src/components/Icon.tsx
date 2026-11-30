@@ -77,11 +77,11 @@ export function Icon({ name, ...props }: { name: IconName } & SVGProps<SVGSVGEle
 }
 
 /** Das grüne Markenzeichen: Glas-Orb mit Basketball-Nähten. */
-export function Orb({ size, xl }: { size?: number; xl?: boolean }) {
+export function Orb({ size }: { size?: number }) {
   const clip = useId()
   return (
     <span
-      className={xl ? 'orb orb--xl' : 'orb'}
+      className="orb"
       style={size ? ({ '--orb-size': `${size}px` } as CSSProperties) : undefined}
       aria-hidden="true"
     >

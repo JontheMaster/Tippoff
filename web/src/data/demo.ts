@@ -21,6 +21,7 @@ export interface DemoGame {
 export const demoRound = {
   label: 'Runde 14',
   range: '4.–6. Dez',
+  title: '4.–6. Dezember',
   games: [
     {
       matchId: 2869801,
