@@ -17,7 +17,7 @@ export function AppShell() {
         <div className="brand">
           <Orb />
           <div>
-            Wettbüro
+            Tippoff
             <small>Post SV Nürnberg</small>
           </div>
         </div>

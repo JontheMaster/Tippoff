@@ -1,4 +1,4 @@
-# Wettbüro · Post SV Nürnberg
+# Tippoff · Post SV Nürnberg
 
 Tippspiel mit Spiel-Coins auf ausgewählte Wochenendspiele des Post SV Nürnberg (U14 bis Herren/Damen).
 Pro Wochenende 2–3 Spiele, getippt wird, wer gewinnt, ausgezahlt nach Pool-Quote mit Startpolster.

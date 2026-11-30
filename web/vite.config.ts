@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.svg'],
       manifest: {
-        name: 'Wettbüro · Post SV Nürnberg',
-        short_name: 'Wettbüro',
+        name: 'Tippoff · Post SV Nürnberg',
+        short_name: 'Tippoff',
         description: 'Tippe mit Spiel-Coins auf die Wochenendspiele des Post SV Nürnberg.',
         lang: 'de',
         start_url: '/',

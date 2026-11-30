@@ -1,4 +1,4 @@
-# Plan: Wettbüro für Post SV Nürnberg (Spielgeld, PWA)
+# Plan: Tippoff – Wettbüro für Post SV Nürnberg (Spielgeld, PWA)
 
 ## Kontext
 Eine kleine Gruppe (am Anfang ca. 5, später bis 20–30 Leute) tippt mit **Spiel-Coins** auf ausgewählte Spiele des Post SV Nürnberg (`clubId 1476`). Pro Wochenende stehen **2–3 Spiele** zur Wahl, nur ab **U14** bis Herren/Damen, keine Minis. Getippt wird **nur, wer gewinnt**, den Einsatz wählt jeder selbst. Ausgezahlt wird nach **Pool-Quote**. Die Quote muss auch mit 5 Leuten funktionieren. Als Admin legst du die Spiele fest: Die App schlägt sie automatisch vor, und du kannst jederzeit tauschen, neu würfeln oder selbst wählen.
