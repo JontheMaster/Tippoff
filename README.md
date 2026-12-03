@@ -64,6 +64,8 @@ Auszahlung    = Einsatz × Quote
 | alle 5 × 100 auf A | 1,17 | 7,00 |
 | 20 Leute: 1.400 auf A, 600 auf B | 1,47 | 3,14 |
 
+In der App steht diese Erklärung mit Beispielen unter **Profil → Spielregeln**.
+
 Wer richtig liegt, bekommt also **immer mehr zurück als gesetzt**, auch wenn alle dasselbe tippen. Je mehr Leute mitspielen, desto weniger fällt das Polster ins Gewicht und desto mehr wird es ein echter Pool.
 
 ## Technik

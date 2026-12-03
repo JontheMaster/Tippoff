@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon, type IconName } from '../components/Icon'
 import { InstallSheet } from '../components/InstallSheet'
+import { RulesSheet } from '../components/RulesSheet'
 import { useAuth, type Profile as ProfileRow } from '../lib/auth-context'
 import { useSettings } from '../lib/data'
 import { coins } from '../lib/format'
@@ -30,6 +31,7 @@ export function Profile() {
   const [pending, setPending] = useState<Partial<Record<Pref, boolean>>>({})
   const [nickOpen, setNickOpen] = useState(false)
   const [installOpen, setInstallOpen] = useState(false)
+  const [rulesOpen, setRulesOpen] = useState(false)
 
   useEffect(() => {
     if (!profile) return
@@ -186,6 +188,28 @@ export function Profile() {
 
       <section className="section">
         <div className="section__head">
+          <h2>Spielregeln</h2>
+        </div>
+        <div className="glass list">
+          <button type="button" className="row row--link add-row" onClick={() => setRulesOpen(true)}>
+            <span className="badge badge--ink">
+              <Icon name="coin" />
+            </span>
+            <span style={{ minWidth: 0, textAlign: 'left' }}>
+              <span className="row__title" style={{ display: 'block' }}>
+                So funktioniert die Quote
+              </span>
+              <span className="row__sub" style={{ display: 'block' }}>
+                Topf, Quote und Auszahlung erklärt
+              </span>
+            </span>
+            <Icon name="arrow" className="row__chevron" />
+          </button>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section__head">
           <h2>Konto</h2>
         </div>
         <div className="glass list">
@@ -287,6 +311,7 @@ export function Profile() {
         />
       )}
       {installOpen && <InstallSheet onClose={() => setInstallOpen(false)} />}
+      {rulesOpen && <RulesSheet settings={settings.data} onClose={() => setRulesOpen(false)} />}
 
       {toast && (
         <div className="toast" role="status">

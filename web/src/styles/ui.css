@@ -1408,3 +1408,83 @@
   font-size: 13.5px;
   color: var(--text-3);
 }
+
+/* ---------------------------------------------------------------- Spielregeln (Quote) */
+.rules-block {
+  margin-top: 20px;
+}
+.rules-block h4 {
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.rules-block p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.rules-block p + p,
+.rules-block p + .rules-formula,
+.rules-formula + p,
+.rules-block p + .rules-table {
+  margin-top: 10px;
+}
+.rules-block b {
+  color: var(--text);
+  font-weight: 600;
+}
+.rules-formula {
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+.rules-table {
+  border-radius: var(--r-md);
+  background: var(--surface-strong);
+  border: 1px solid var(--hairline);
+  padding: 2px 12px;
+}
+.rules-table__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px 76px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 13.5px;
+}
+.rules-table__row + .rules-table__row {
+  border-top: 1px solid var(--hairline);
+}
+.rules-table__row > span:not(:first-child) {
+  text-align: right;
+  font-weight: 600;
+}
+.rules-table__row small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.rules-table__head {
+  font-size: 11.5px;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+.rules-table__head > span:not(:first-child) {
+  font-weight: 550;
+}
+.rules-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
