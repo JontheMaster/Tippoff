@@ -10,6 +10,7 @@ import { runsInstalled } from '../lib/install'
 import { disablePush, enablePush, pushState, type PushState } from '../lib/push'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/useToast'
+import { useSheetSwipe } from '../lib/useSheetSwipe'
 
 type Pref = 'remind_thursday' | 'notify_deadline' | 'notify_results' | 'email_fallback'
 
@@ -338,6 +339,7 @@ function PrefRow({ icon, title, sub, checked, onToggle }: { icon: IconName; titl
 }
 
 function NicknameSheet({ profile, onClose, onSaved }: { profile: ProfileRow; onClose: () => void; onSaved: () => Promise<void> }) {
+  const swipe = useSheetSwipe(onClose)
   const [nickname, setNickname] = useState(profile.nickname)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -355,7 +357,7 @@ function NicknameSheet({ profile, onClose, onSaved }: { profile: ProfileRow; onC
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="nick-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={swipe} className="sheet" role="dialog" aria-modal="true" aria-labelledby="nick-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet__grip" />
         <h3 id="nick-title">Spitzname ändern</h3>
         <p className="sheet__sub">2 bis 20 Zeichen. Er erscheint in der Rangliste und bei den Tipps der anderen.</p>

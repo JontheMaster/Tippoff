@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { useAuth } from '../lib/auth-context'
@@ -7,6 +7,7 @@ import { kickoff, teamLabel } from '../lib/format'
 import { opponentLabel, ourLabel, weekendTitle } from '../lib/labels'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/useToast'
+import { useSheetSwipe } from '../lib/useSheetSwipe'
 
 type RpcResult = { ok?: boolean; needs_confirm?: boolean; bets?: number; coins?: number }
 
@@ -48,6 +49,8 @@ export function Admin() {
   const missing = useMissingResults(isAdmin, resultTick)
   const [settingsTick, setSettingsTick] = useState(0)
   const settings = useSettings(settingsTick)
+  const closeConfirm = useCallback(() => setConfirm(null), [])
+  const confirmSwipe = useSheetSwipe(closeConfirm)
 
   if (authLoading) return <p className="muted-line">Einen Moment …</p>
   if (!session || !isAdmin) {
@@ -404,7 +407,7 @@ export function Admin() {
 
       {confirm && (
         <div className="sheet-backdrop" onClick={() => setConfirm(null)}>
-          <div className="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" onClick={(e) => e.stopPropagation()}>
+          <div ref={confirmSwipe} className="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" onClick={(e) => e.stopPropagation()}>
             <div className="sheet__grip" />
             <h3 id="confirm-title">{confirm.title}</h3>
             <p className="sheet__sub" style={{ fontSize: 15, marginTop: 8 }}>
@@ -444,6 +447,7 @@ function ChooserSheet({
   onClose: () => void
   onPick: (matchId: number | null) => void
 }) {
+  const swipe = useSheetSwipe(onClose)
   const [list, setList] = useState<Candidate[] | null>(null)
 
   useEffect(() => {
@@ -460,7 +464,7 @@ function ChooserSheet({
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet sheet--scroll" role="dialog" aria-modal="true" aria-labelledby="chooser-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={swipe} className="sheet sheet--scroll" role="dialog" aria-modal="true" aria-labelledby="chooser-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet__grip" />
         <h3 id="chooser-title">{chooser.replace ? 'Spiel tauschen' : 'Spiel hinzufügen'}</h3>
         <p className="sheet__sub">
@@ -511,6 +515,7 @@ function ResultSheet({
   onClose: () => void
   onSave: (home: number, guest: number) => void
 }) {
+  const swipe = useSheetSwipe(onClose)
   const [home, setHome] = useState(game.result_home?.toString() ?? '')
   const [guest, setGuest] = useState(game.result_guest?.toString() ?? '')
   const h = Number(home)
@@ -528,7 +533,7 @@ function ResultSheet({
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="result-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={swipe} className="sheet" role="dialog" aria-modal="true" aria-labelledby="result-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet__grip" />
         <h3 id="result-title">{correcting ? 'Ergebnis korrigieren' : 'Ergebnis eintragen'}</h3>
         <p className="sheet__sub">{gameLabel(game)} · die Tipps werden sofort abgerechnet.</p>

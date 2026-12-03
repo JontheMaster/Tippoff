@@ -2,6 +2,7 @@ import type { FormGame, TeamForm } from '../lib/data'
 import { teamLabel } from '../lib/format'
 import { isForfeit, shortDate, type GameView } from '../lib/game'
 import { Icon } from './Icon'
+import { useSheetSwipe } from '../lib/useSheetSwipe'
 
 const won = (g: FormGame) => g.for > g.against
 
@@ -92,11 +93,12 @@ function TeamBlock({ name, t }: { name: string; t: TeamForm }) {
 
 /** Details: letzte 5 Ligaspiele beider Teams, Tabellenplatz, direkter Vergleich. */
 export function FormSheet({ game, onClose }: { game: GameView; onClose: () => void }) {
+  const swipe = useSheetSwipe(onClose)
   const f = game.form
   if (!f) return null
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet sheet--scroll" role="dialog" aria-modal="true" aria-labelledby="form-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={swipe} className="sheet sheet--scroll" role="dialog" aria-modal="true" aria-labelledby="form-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet__grip" />
         <h3 id="form-title">Formkurve</h3>
         <p className="sheet__sub">

@@ -1,6 +1,7 @@
 import type { Settings } from '../lib/data'
 import { coins, fmtQuote } from '../lib/format'
 import { DEFAULT_SEED, quote } from '../lib/quote'
+import { useSheetSwipe } from '../lib/useSheetSwipe'
 
 /** Beispiele: Einsätze auf A und B, dazu deine 100 Coins auf A (schon in A enthalten). */
 const EXAMPLES: { label: string; a: number; b: number }[] = [
@@ -13,10 +14,11 @@ const EXAMPLES: { label: string; a: number; b: number }[] = [
 
 /** Spielregeln: wie Quote, Topf und Auszahlung zusammenhängen. Werte kommen aus den Einstellungen. */
 export function RulesSheet({ settings, onClose }: { settings: Settings | null; onClose: () => void }) {
+  const swipe = useSheetSwipe(onClose)
   const s = settings?.house_seed ?? DEFAULT_SEED
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet sheet--scroll" role="dialog" aria-modal="true" aria-labelledby="rules-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={swipe} className="sheet sheet--scroll" role="dialog" aria-modal="true" aria-labelledby="rules-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet__grip" />
         <h3 id="rules-title">So funktioniert die Quote</h3>
         <p className="sheet__sub">Topf, Quote und Auszahlung in einer Minute erklärt.</p>

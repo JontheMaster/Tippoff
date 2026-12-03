@@ -1039,6 +1039,7 @@
 .sheet--scroll {
   max-height: 85dvh;
   overflow-y: auto;
+  overscroll-behavior: contain; /* Scrollen im Fenster zieht die Seite dahinter nicht mit */
 }
 
 .confirm-actions {

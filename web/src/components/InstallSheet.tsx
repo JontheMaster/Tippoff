@@ -8,9 +8,11 @@ import {
   useCanPromptInstall,
 } from '../lib/install'
 import { Icon } from './Icon'
+import { useSheetSwipe } from '../lib/useSheetSwipe'
 
 /** Anleitung „Als App installieren“ für iPhone, Android und Rechner. */
 export function InstallSheet({ onClose }: { onClose: () => void }) {
+  const swipe = useSheetSwipe(onClose)
   const platform = installPlatform()
   const canPrompt = useCanPromptInstall()
 
@@ -20,7 +22,7 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="install-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={swipe} className="sheet" role="dialog" aria-modal="true" aria-labelledby="install-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet__grip" />
         <h3 id="install-title">{platform === 'ios' ? 'Tippoff aufs iPhone' : platform === 'android' ? 'Tippoff aufs Handy' : 'Tippoff als App'}</h3>
         <p className="sheet__sub">

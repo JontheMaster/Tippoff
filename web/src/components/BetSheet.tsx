@@ -3,6 +3,7 @@ import { coins, fmtQuote, teamLabel } from '../lib/format'
 import type { GameView, Side } from '../lib/game'
 import { previewPayout } from '../lib/quote'
 import { Icon } from './Icon'
+import { useSheetSwipe } from '../lib/useSheetSwipe'
 
 interface Props {
   game: GameView
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export function BetSheet({ game, side, available, minStake, seed, busy, error, onClose, onConfirm, onCancelBet }: Props) {
+  const swipe = useSheetSwipe(onClose)
   const existing = game.myBet
   const [stake, setStake] = useState(() => Math.min(existing?.stake ?? 100, Math.max(available, minStake)))
   const team = teamLabel(side === 'home' ? game.home : game.guest)
@@ -41,7 +43,7 @@ export function BetSheet({ game, side, available, minStake, seed, busy, error, o
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="bet-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={swipe} className="sheet" role="dialog" aria-modal="true" aria-labelledby="bet-title" onClick={(e) => e.stopPropagation()}>
         <div className="sheet__grip" />
         <span className="chip">
           <Icon name="bolt" />
