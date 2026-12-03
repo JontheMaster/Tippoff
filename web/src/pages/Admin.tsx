@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { useAuth } from '../lib/auth-context'
-import { useInvites, useRounds, type Candidate, type Round, type RoundGame } from '../lib/data'
-import { kickoff } from '../lib/format'
+import { useInvites, useMissingResults, useRounds, useSettings, type Candidate, type Round, type RoundGame, type Settings } from '../lib/data'
+import { kickoff, teamLabel } from '../lib/format'
 import { opponentLabel, ourLabel, weekendTitle } from '../lib/labels'
 import { supabase } from '../lib/supabase'
+import { useToast } from '../lib/useToast'
 
 type RpcResult = { ok?: boolean; needs_confirm?: boolean; bets?: number; coins?: number }
 
@@ -14,23 +15,39 @@ interface Chooser {
   replace?: RoundGame // gesetzt: Spiel tauschen, sonst: Spiel hinzufügen
 }
 
+interface Confirm {
+  title: string
+  text: string
+  action: string
+  run: () => Promise<void>
+}
+
+/** Ein angepfiffenes Rundenspiel, für das der Admin ein Ergebnis einträgt oder das er annulliert. */
+type Played = Pick<RoundGame, 'round_game_id' | 'match_id' | 'our_side' | 'home_name' | 'home_short' | 'guest_name' | 'guest_short'> & {
+  result_home?: number | null
+  result_guest?: number | null
+  settled?: boolean
+}
+
+const gameLabel = (g: Played) => (g.our_side === 'both' ? ourLabel(g) : `${ourLabel(g)} ${opponentLabel(g)}`)
+const played = (g: RoundGame): Played => ({ ...g, settled: g.settled_result != null && g.settled_result !== 'void' })
+
 export function Admin() {
   const { session, isAdmin, loading: authLoading } = useAuth()
   const { data, loading, error, reload } = useRounds()
   const [chooser, setChooser] = useState<Chooser | null>(null)
-  const [confirm, setConfirm] = useState<{ text: string; run: () => Promise<void> } | null>(null)
+  const [confirm, setConfirm] = useState<Confirm | null>(null)
+  const [resultFor, setResultFor] = useState<Played | null>(null)
   const [busy, setBusy] = useState(false)
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useToast()
   const taken = useMemo(() => new Set((data?.games ?? []).map((g) => g.match_id)), [data])
   const [inviteTick, setInviteTick] = useState(0)
   const invites = useInvites(isAdmin, inviteTick)
   const [uses, setUses] = useState(10)
-
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 3200)
-    return () => clearTimeout(t)
-  }, [toast])
+  const [resultTick, setResultTick] = useState(0)
+  const missing = useMissingResults(isAdmin, resultTick)
+  const [settingsTick, setSettingsTick] = useState(0)
+  const settings = useSettings(settingsTick)
 
   if (authLoading) return <p className="muted-line">Einen Moment …</p>
   if (!session || !isAdmin) {
@@ -58,16 +75,28 @@ export function Admin() {
     const r = res as RpcResult
     if (r?.needs_confirm) {
       setConfirm({
-        text: `${r.bets} ${r.bets === 1 ? 'Tipp' : 'Tipps'} mit insgesamt ${r.coins} Coins ${r.bets === 1 ? 'wird' : 'werden'} erstattet.`,
+        title: 'Wirklich ändern?',
+        text: `${r.bets} ${r.bets === 1 ? 'Tipp' : 'Tipps'} mit insgesamt ${r.coins} Coins ${r.bets === 1 ? 'wird' : 'werden'} erstattet. Die Betroffenen sehen einen Hinweis bei ihren Tipps.`,
+        action: 'Ja, ändern',
         run: () => call(fn, { ...args, p_confirm: true }, success),
       })
       return
     }
     setConfirm(null)
     setChooser(null)
+    setResultFor(null)
     setToast(success)
     reload()
+    setResultTick((t) => t + 1)
   }
+
+  const askVoid = (g: Played) =>
+    setConfirm({
+      title: 'Spiel annullieren?',
+      text: `Alle Tipps auf ${gameLabel(g)} werden erstattet${g.settled ? ', schon ausgezahlte Gewinne zurückgebucht' : ''}. Ein späteres Ergebnis ändert daran nichts mehr.`,
+      action: 'Ja, annullieren',
+      run: () => call('admin_void_game', { p_round_game_id: g.round_game_id }, 'Spiel annulliert, Tipps erstattet.'),
+    })
 
   const createInvite = async () => {
     setBusy(true)
@@ -110,9 +139,63 @@ export function Admin() {
         <Link to="/profil" className="back-link">
           <Icon name="arrow" style={{ transform: 'rotate(-135deg)' }} /> Profil
         </Link>
-        <h1>Runden verwalten</h1>
-        <p>Die App schlägt die Spiele vor. Hier kannst du sie bis zum Anwurf tauschen, neu würfeln oder entfernen.</p>
+        <h1>Admin-Bereich</h1>
+        <p>Die App schlägt die Spiele vor. Du kannst sie bis zum Anwurf tauschen, neu würfeln oder entfernen und danach Ergebnisse nachtragen.</p>
       </div>
+
+      <section className="section">
+        <div className="section__head">
+          <h2>Ergebnisse fehlen</h2>
+          <span>{missing.data?.length ? `${missing.data.length} offen` : ''}</span>
+        </div>
+        {missing.loading && !missing.data && <p className="muted-line">Lade …</p>}
+        <div className="glass list" hidden={!missing.data && !missing.error}>
+          {missing.error && <p className="muted-line">Konnte nicht geladen werden: {missing.error}</p>}
+          {missing.data?.length === 0 && (
+            <div className="row">
+              <span className="badge">
+                <Icon name="check" />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div className="row__title">Alles abgerechnet</div>
+                <div className="row__sub" style={{ whiteSpace: 'normal' }}>
+                  Fehlt 2 Stunden nach dem Anwurf ein Ergebnis aus TeamSL, taucht das Spiel hier auf.
+                </div>
+              </div>
+              <span />
+            </div>
+          )}
+          {missing.data?.map((m) => {
+            const { day, time } = kickoff(m.kickoff_at)
+            return (
+              <div className="row" key={m.round_game_id}>
+                <span className="badge badge--ink team-badge">{m.our_side === 'both' ? '⇄' : ourLabel(m)}</span>
+                <div style={{ minWidth: 0 }}>
+                  <div className="row__title">{m.our_side === 'both' ? ourLabel(m) : opponentLabel(m)}</div>
+                  <div className="row__sub">
+                    {day.split(',')[0]} {time} · {m.open_bets} {m.open_bets === 1 ? 'Tipp' : 'Tipps'} offen
+                  </div>
+                </div>
+                <div className="actions">
+                  <button type="button" className="btn btn--ink btn--sm" disabled={busy} onClick={() => setResultFor(m)}>
+                    Ergebnis
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--danger"
+                    disabled={busy}
+                    aria-label="Annullieren"
+                    title="Annullieren"
+                    onClick={() => askVoid(m)}
+                  >
+                    <Icon name="close" />
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
 
       {loading && <p className="muted-line">Lade Runden …</p>}
       {error && <p className="muted-line">Runden konnten nicht geladen werden: {error}</p>}
@@ -137,11 +220,36 @@ export function Admin() {
                       <div className="row__title">{g.our_side === 'both' ? ourLabel(g) : opponentLabel(g)}</div>
                       <div className="row__sub">
                         {day.split(',')[0]} {time} · {g.class_name ?? g.league_name}
+                        {g.result_home != null && g.result_guest != null ? ` · ${g.result_home}:${g.result_guest}` : ''}
+                        {g.status === 'cancelled' ? ' · abgesagt' : ''}
                         {g.picked_by === 'admin' ? ' · von dir' : ''}
                       </div>
                     </div>
-                    {g.kicked_off ? (
-                      <span className="chip chip--plain">läuft</span>
+                    {g.admin_void ? (
+                      <span className="chip chip--plain">annulliert</span>
+                    ) : g.kicked_off ? (
+                      <div className="actions">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          disabled={busy}
+                          aria-label={g.result_home != null ? 'Ergebnis korrigieren' : 'Ergebnis eintragen'}
+                          title={g.result_home != null ? 'Ergebnis korrigieren' : 'Ergebnis eintragen'}
+                          onClick={() => setResultFor(played(g))}
+                        >
+                          <Icon name="check" />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn--danger"
+                          disabled={busy}
+                          aria-label="Annullieren"
+                          title="Annullieren"
+                          onClick={() => askVoid(played(g))}
+                        >
+                          <Icon name="close" />
+                        </button>
+                      </div>
                     ) : (
                       <div className="actions">
                         <button
@@ -250,6 +358,25 @@ export function Admin() {
         </div>
       </section>
 
+      <section className="section">
+        <div className="section__head">
+          <h2>Einstellungen</h2>
+          {settings.data?.mail_from ? <span>E-Mail aktiv</span> : <span>ohne E-Mail</span>}
+        </div>
+        {settings.error && <p className="muted-line">Einstellungen konnten nicht geladen werden: {settings.error}</p>}
+        {settings.data && (
+          <SettingsForm
+            key={JSON.stringify(settings.data)}
+            settings={settings.data}
+            onSaved={() => {
+              setSettingsTick((t) => t + 1)
+              setToast('Einstellungen gespeichert.')
+            }}
+            onError={setToast}
+          />
+        )}
+      </section>
+
       {chooser && (
         <ChooserSheet
           chooser={chooser}
@@ -264,20 +391,31 @@ export function Admin() {
         />
       )}
 
+      {resultFor && (
+        <ResultSheet
+          game={resultFor}
+          busy={busy}
+          onClose={() => setResultFor(null)}
+          onSave={(home, guest) =>
+            call('admin_set_result', { p_match_id: resultFor.match_id, p_home: home, p_guest: guest }, 'Ergebnis gespeichert, Tipps abgerechnet.')
+          }
+        />
+      )}
+
       {confirm && (
         <div className="sheet-backdrop" onClick={() => setConfirm(null)}>
           <div className="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" onClick={(e) => e.stopPropagation()}>
             <div className="sheet__grip" />
-            <h3 id="confirm-title">Wirklich ändern?</h3>
+            <h3 id="confirm-title">{confirm.title}</h3>
             <p className="sheet__sub" style={{ fontSize: 15, marginTop: 8 }}>
-              {confirm.text} Die Betroffenen sehen einen Hinweis bei ihren Tipps.
+              {confirm.text}
             </p>
             <div className="confirm-actions">
               <button type="button" className="btn btn--ghost" onClick={() => setConfirm(null)}>
                 Abbrechen
               </button>
               <button type="button" className="btn btn--ink" disabled={busy} onClick={() => confirm.run()}>
-                Ja, ändern
+                {confirm.action}
               </button>
             </div>
           </div>
@@ -359,5 +497,144 @@ function ChooserSheet({
         </div>
       </div>
     </div>
+  )
+}
+
+function ResultSheet({
+  game,
+  busy,
+  onClose,
+  onSave,
+}: {
+  game: Played
+  busy: boolean
+  onClose: () => void
+  onSave: (home: number, guest: number) => void
+}) {
+  const [home, setHome] = useState(game.result_home?.toString() ?? '')
+  const [guest, setGuest] = useState(game.result_guest?.toString() ?? '')
+  const h = Number(home)
+  const g = Number(guest)
+  const filled = home.trim() !== '' && guest.trim() !== ''
+  const inRange = (n: number) => Number.isInteger(n) && n >= 0 && n <= 300
+  const draw = filled && h === g
+  const valid = filled && inRange(h) && inRange(g) && !draw
+  const correcting = game.result_home != null && game.result_guest != null
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (valid) onSave(h, g)
+  }
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="result-title" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet__grip" />
+        <h3 id="result-title">{correcting ? 'Ergebnis korrigieren' : 'Ergebnis eintragen'}</h3>
+        <p className="sheet__sub">{gameLabel(game)} · die Tipps werden sofort abgerechnet.</p>
+        <form className="stack-form" onSubmit={submit} noValidate>
+          <div className="score-inputs">
+            <label className="field">
+              {game.home_short ?? teamLabel(game.home_name)}
+              <input inputMode="numeric" pattern="[0-9]*" value={home} onChange={(e) => setHome(e.target.value.replace(/\D/g, ''))} autoFocus />
+            </label>
+            <span>:</span>
+            <label className="field">
+              {game.guest_short ?? teamLabel(game.guest_name)}
+              <input inputMode="numeric" pattern="[0-9]*" value={guest} onChange={(e) => setGuest(e.target.value.replace(/\D/g, ''))} />
+            </label>
+          </div>
+          {draw && (
+            <p className="form__error" role="alert">
+              Im Basketball gibt es kein Unentschieden.
+            </p>
+          )}
+          <p className="sheet__sub" style={{ marginTop: 0 }}>
+            Kommt später ein offizielles Ergebnis aus TeamSL, ersetzt es deine Eingabe und es wird neu abgerechnet.
+          </p>
+          <div className="confirm-actions" style={{ marginTop: 4 }}>
+            <button type="button" className="btn btn--ghost" onClick={onClose}>
+              Abbrechen
+            </button>
+            <button type="submit" className="btn btn--ink" disabled={busy || !valid}>
+              Speichern
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+type NumberKey = 'games_per_round' | 'house_seed' | 'start_coins' | 'weekly_coins' | 'floor_coins' | 'min_stake' | 'reminder_hour'
+
+const SETTING_FIELDS: { key: NumberKey; label: string; hint: string; min: number; max: number }[] = [
+  { key: 'games_per_round', label: 'Spiele pro Runde', hint: 'für neue Runden, 1 bis 5', min: 1, max: 5 },
+  { key: 'house_seed', label: 'Startpolster S', hint: 'Coins je Seite, gilt sofort', min: 0, max: 100000 },
+  { key: 'start_coins', label: 'Start-Coins', hint: 'für neue Mitspieler', min: 0, max: 1000000 },
+  { key: 'weekly_coins', label: 'Wochen-Coins', hint: 'jeden Montag dazu', min: 0, max: 100000 },
+  { key: 'floor_coins', label: 'Auffüllen auf', hint: 'wer montags darunter ist', min: 0, max: 100000 },
+  { key: 'min_stake', label: 'Mindesteinsatz', hint: 'Coins pro Tipp', min: 1, max: 100000 },
+  { key: 'reminder_hour', label: 'Erinnerung um', hint: 'volle Stunde, donnerstags', min: 0, max: 23 },
+]
+
+function SettingsForm({ settings, onSaved, onError }: { settings: Settings; onSaved: () => void; onError: (msg: string) => void }) {
+  const [values, setValues] = useState<Record<NumberKey, string>>(
+    () => Object.fromEntries(SETTING_FIELDS.map((f) => [f.key, String(settings[f.key])])) as Record<NumberKey, string>,
+  )
+  const [mailFrom, setMailFrom] = useState(settings.mail_from ?? '')
+  const [busy, setBusy] = useState(false)
+
+  const invalid = SETTING_FIELDS.filter((f) => {
+    const n = Number(values[f.key])
+    return values[f.key].trim() === '' || !Number.isInteger(n) || n < f.min || n > f.max
+  })
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (invalid.length) return onError(`Bitte prüfen: ${invalid.map((f) => f.label).join(', ')}`)
+    setBusy(true)
+    const args: Record<string, unknown> = Object.fromEntries(SETTING_FIELDS.map((f) => [`p_${f.key}`, Number(values[f.key])]))
+    args.p_mail_from = mailFrom.trim()
+    const { error } = await supabase.rpc('admin_update_settings', args)
+    setBusy(false)
+    if (error) return onError(error.message)
+    onSaved()
+  }
+
+  return (
+    <form className="glass form" style={{ marginTop: 0 }} onSubmit={submit} noValidate>
+      <div className="form__grid">
+        {SETTING_FIELDS.map((f) => (
+          <label className="field" key={f.key}>
+            {f.label}
+            <input
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={values[f.key]}
+              onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value.replace(/\D/g, '') }))}
+              aria-invalid={invalid.some((x) => x.key === f.key)}
+            />
+            <small>{f.hint}</small>
+          </label>
+        ))}
+      </div>
+      <label className="field">
+        Absender für E-Mails
+        <input
+          type="text"
+          value={mailFrom}
+          onChange={(e) => setMailFrom(e.target.value)}
+          placeholder="Tippoff <tippoff@deine-domain.de>"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+        />
+        <small>Erst eintragen, wenn die Domain bei Resend bestätigt ist. Leer lassen heißt: keine E-Mails.</small>
+      </label>
+      <button type="submit" className="btn btn--ink btn--block" disabled={busy}>
+        Speichern
+      </button>
+    </form>
   )
 }

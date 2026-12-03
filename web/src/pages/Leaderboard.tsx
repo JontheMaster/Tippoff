@@ -59,7 +59,7 @@ export function Leaderboard() {
         </div>
         <div className="glass list">
           {rows.map((p, i) => (
-            <div className="row" key={p.nickname} style={p.is_me ? { background: 'var(--accent-tint)' } : undefined}>
+            <div className={p.is_me ? 'row row--me' : 'row'} key={p.nickname}>
               <span className={i === 0 ? 'badge badge--ink' : 'badge'}>{i + 1}</span>
               <div style={{ minWidth: 0 }}>
                 <div className="row__title">

@@ -62,6 +62,10 @@ export interface RoundGame {
   guest_name: string
   guest_short: string | null
   venue: Venue | null
+  /** Abrechnungsstand: Sieger, 'void' (erstattet) oder null (offen) */
+  settled_result: 'home' | 'guest' | 'void' | null
+  /** vom Admin annulliert: alle Tipps erstattet, Ergebnisse ändern nichts mehr */
+  admin_void: boolean
 }
 
 export interface SyncRun {
@@ -142,7 +146,10 @@ export interface Settings {
   weekly_coins: number
   games_per_round: number
   reminder_hour: number
+  floor_coins: number
   vapid_public_key: string | null
+  /** Absender für E-Mail-Erinnerungen; leer = kein E-Mail-Versand */
+  mail_from: string | null
 }
 
 export function useSettings(key = 0) {
@@ -150,7 +157,7 @@ export function useSettings(key = 0) {
     () =>
       supabase
         .from('settings')
-        .select('house_seed, min_stake, start_coins, weekly_coins, games_per_round, reminder_hour, vapid_public_key')
+        .select('house_seed, min_stake, start_coins, weekly_coins, games_per_round, reminder_hour, floor_coins, vapid_public_key, mail_from')
         .single<Settings>(),
     String(key),
   )

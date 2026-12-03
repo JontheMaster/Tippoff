@@ -27,5 +27,7 @@ export interface GameView {
   locked: boolean
   result?: string // „74:66“, sobald eingetragen
   cancelled?: boolean
+  /** vom Admin annulliert, alle Tipps erstattet */
+  voided?: boolean
   publicBets?: PublicBet[]
 }

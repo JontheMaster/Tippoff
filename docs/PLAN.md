@@ -169,7 +169,22 @@ TeamSL-API ──(pg_cron → Edge Function "sync")──► Supabase Postgres
 | 2 · Runden | `build_rounds` mit Auto-Vorschlag, Admin-Tauschen inkl. Warnung, Anzeige „Dieses / Kommende Wochenenden“ |
 | 3 · Wetten | Registrierung mit Code, Ledger, `place_bet`, Quoten-View, `settle_match`, Rangliste → **erste nutzbare Version für die 5 Leute** |
 | 4 · Feinschliff | SMTP, PWA-Icons/Install-Hinweis, **Donnerstags-Erinnerung (Push + E-Mail)**, Verlegungs- und Absage-Fälle, Wochen-Coins |
-| Später | weitere Benachrichtigungen (Wettschluss in 1 h, Gewinn, Tausch), weitere Wettarten (Differenz, Über/Unter), Spielerwetten. Für Spielerwetten braucht es geregelte Daten von NBN23/DBB, keine privaten Schnittstellen nachbauen, und Datenschutz bei Minderjährigen beachten. |
+| Später | weitere Wettarten (Differenz, Über/Unter), Spielerwetten. Für Spielerwetten braucht es geregelte Daten von NBN23/DBB, keine privaten Schnittstellen nachbauen, und Datenschutz bei Minderjährigen beachten. |
+
+### Stand (3. Dezember 2026)
+
+Etappen 0 bis 4 sind umgesetzt. „Wettschluss in 1 h“ sowie die Nachrichten zu Gewinn, Verlust und Erstattung sind schon in Etappe 4 mit eingebaut.
+
+Abweichungen vom ursprünglichen Plan:
+- Statt `notifications_log` gibt es einen Postausgang `notifications`. Jede Nachricht hat einen Bezug (`ref`) und geht je Person nur einmal raus. `notify` läuft alle 15 Minuten statt nur donnerstags.
+- E-Mails gehen über Resend: für Erinnerungen per API, für Bestätigungsmails per SMTP. Die Absenderadresse wird im Admin-Bereich eingestellt, der API-Schlüssel liegt im Vault (`resend_api_key`).
+- Von Hand eingetragene Ergebnisse überschreibt der Sync nicht. Ein offizielles Ergebnis aus TeamSL gewinnt aber und wird neu abgerechnet. Annullierte Spiele bleiben erstattet.
+- Statt pgTAP gegen eine lokale Supabase gibt es einen Rollback-Test gegen die echte Datenbank (`supabase/tests/etappe4_rollback_test.sql`).
+
+Offen für den Livegang:
+- Resend-Konto mit bestätigter Domain, Schlüssel im Vault, SMTP in Supabase Auth
+- Google-OAuth-Client
+- Test der Push-Nachrichten auf dem iPhone (installierte PWA)
 
 ---
 

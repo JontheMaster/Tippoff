@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useAuth } from '../lib/auth-context'
 import { coins } from '../lib/format'
 import { Icon, Logo, type IconName } from './Icon'
+import { InstallBanner } from './InstallSheet'
 
 const tabs: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Wochenende', icon: 'ball' },
@@ -57,6 +58,7 @@ export function AppShell() {
       </header>
 
       <main>
+        {!['/login', '/willkommen'].includes(location.pathname) && <InstallBanner />}
         <Outlet />
       </main>
 

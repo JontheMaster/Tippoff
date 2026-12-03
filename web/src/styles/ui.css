@@ -1,30 +1,39 @@
 /* ---------- App-Rahmen ---------- */
 .app {
+  --topbar-h: 60px;
   min-height: 100dvh;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 0 var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 32px);
+  /* Platz für die feste Kopfzeile */
+  padding: calc(var(--safe-top) + var(--topbar-h)) var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 32px);
 }
 
+/* Helle Glasleiste über die ganze Breite, passend zur Tab-Leiste unten.
+   Auf dem iPhone steht darüber die helle Statusleiste (status-bar-style „default“), beides geht ineinander über.
+   Fest statt sticky: Beim Runterziehen (Gummiband) bleibt die Leiste oben stehen und legt nichts frei. */
 .topbar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--safe-top) + var(--topbar-h));
   z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 calc(var(--gutter) * -1);
-  /* Reicht auf dem iPhone bis unter die Statusleiste (black-translucent): Uhrzeit und Symbole stehen weiß auf Schwarz. */
-  padding: calc(var(--safe-top) + 12px) var(--gutter) 12px;
-  background: var(--ink);
-  color: var(--on-ink);
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  /* Inhalt bündig mit der Seite, auch wenn das Fenster breiter als die App ist */
+  padding: var(--safe-top) max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter))) 0;
+  background: rgba(255, 255, 255, 0.82);
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
   transition: box-shadow 0.2s ease;
 }
 
 .topbar[data-scrolled='true'] {
-  box-shadow: 0 10px 30px -12px rgba(var(--ink-rgb), 0.45);
+  box-shadow: 0 10px 24px -18px rgba(var(--shadow-rgb), 0.45);
 }
 
 .brand {
@@ -50,7 +59,6 @@
   flex: none;
   display: block;
   border-radius: 9px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .avatar {
@@ -138,8 +146,7 @@
   height: 36px;
   padding: 0 12px 0 6px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--ink);
   color: var(--on-ink);
   font-weight: 600;
 }
@@ -510,6 +517,8 @@
 /* ---------- Listen ---------- */
 .list {
   padding: 4px 0;
+  /* eingefärbte Zeilen (eigene Zeile, Hover) nicht über die runden Ecken ragen lassen */
+  overflow: hidden;
 }
 
 .row {
@@ -1135,4 +1144,114 @@
   background: var(--surface-solid);
   text-align: center;
   font-size: 16px;
+}
+
+/* ---------------------------------------------------------------- Etappe 4: Profil, Installieren, Admin */
+.toggle[disabled] {
+  opacity: 0.5;
+}
+/* eigene Zeile in Listen (Rangliste): eingerückt und rund, damit nichts über die Kartenecken ragt */
+.row--me {
+  margin: 0 4px;
+  padding-left: 12px;
+  padding-right: 12px;
+  border-radius: calc(var(--r-lg) - 4px);
+  background: var(--accent-tint);
+}
+.row--me,
+.row--me + .row {
+  border-top-color: transparent;
+}
+.row__sub--wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.install-banner {
+  margin: 16px 0 4px;
+  padding: 10px 12px 10px 14px;
+}
+
+.steps {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.steps b {
+  font-weight: 600;
+}
+.inline-icon {
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
+  color: var(--accent-strong);
+}
+
+.stack-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.form__grid .field,
+.score-inputs .field {
+  min-width: 0;
+}
+.form__grid .field input,
+.score-inputs .field input {
+  width: 100%;
+  min-width: 0;
+}
+.field small {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--text-3);
+}
+.field input::placeholder {
+  color: var(--text-3);
+}
+
+.score-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+.score-inputs > span {
+  padding-bottom: 12px;
+  font-size: 20px;
+  color: var(--text-3);
+}
+.score-inputs input {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }

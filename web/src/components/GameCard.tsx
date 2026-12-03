@@ -28,7 +28,7 @@ export function GameCard({ game, seed, onPick }: Props) {
           <Icon name="bolt" />
           {game.team} · {game.league}
         </span>
-        <span className="chip chip--soft">{game.cancelled ? 'Abgesagt' : sideChip}</span>
+        <span className="chip chip--soft">{game.voided ? 'Annulliert' : game.cancelled ? 'Abgesagt' : sideChip}</span>
       </div>
 
       <div className="game__meta">

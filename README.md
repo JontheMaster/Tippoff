@@ -23,7 +23,7 @@ Jede Woche 2–3 ausgewählte Spiele, ein Tipp pro Spiel, Spiel-Coins statt Geld
 
 > [!NOTE]
 > Tippoff ist ein Spaßprojekt unter Freunden. **Coins sind reines Spielgeld:** Man kann sie weder kaufen noch gegen Geld oder Preise eintauschen.
-> Die App befindet sich im Aufbau, aktuell zeigt sie Beispieldaten.
+> Die App läuft im kleinen Kreis im Testbetrieb, mit echten Spielen des Vereins.
 
 ## Worum geht's?
 
@@ -94,7 +94,7 @@ TeamSL ──(Cron → Edge Function „sync“)──► Supabase Postgres ◄�
 ├── supabase/
 │   ├── migrations/         Schema, RLS, RPC-Funktionen
 │   ├── functions/          Edge Functions (sync, notify)
-│   └── tests/              SQL-Tests (pgTAP)
+│   └── tests/              SQL-Rollback-Tests gegen die Datenbank
 ├── docs/                   Plan, API-Notizen, Screenshots
 └── .github/workflows/      Deploy auf GitHub Pages
 ```
@@ -133,6 +133,9 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 - Die reine Sync-Logik (Zeitzonen, Kurznamen, Hauptliga, Status) ist in `teamsl.ts` gekapselt und wird mit `npm test` geprüft.
 - Tippen, Abrechnung, Erstattungen und Wochengeld laufen ausschließlich in Postgres-Funktionen (`place_bet`, `settle_due`, `weekly_allowance` …). Das Guthaben ist die Summe des Buchungsjournals `ledger`.
 - Anmeldung: Supabase Auth mit E-Mail/Passwort und Google. Für Google braucht es einen OAuth-Client in der Google Cloud Console; Client-ID und Secret werden im Supabase-Dashboard unter Authentication → Providers → Google eingetragen.
+- Benachrichtigungen: Alles, was rausgeht, landet zuerst im Postausgang `notifications` (je Person und Anlass nur einmal). Die Edge Function [`notify`](supabase/functions/notify) läuft alle 15 Minuten, plant die Donnerstags-Erinnerung und „Wettschluss in 1 Stunde“ ein und verschickt per Web Push. Wer kein Push-Abo hat, bekommt eine E-Mail über [Resend](https://resend.com), sobald im Admin-Bereich eine Absenderadresse steht und der Schlüssel `resend_api_key` im Vault liegt.
+- Die VAPID-Schlüssel für Web Push erzeugt `notify` beim ersten Lauf selbst. Der private Teil liegt nur im Vault.
+- [`supabase/tests/etappe4_rollback_test.sql`](supabase/tests/etappe4_rollback_test.sql) spielt Tippen, Abrechnen, Korrigieren, Annullieren und die Rechte einmal komplett gegen die echte Datenbank durch und bricht am Ende absichtlich ab, damit nichts gespeichert wird.
 
 ## Daten & Datenschutz
 
@@ -146,7 +149,8 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 - [x] **Etappe 1:** Daten-Sync aus TeamSL (Spiele, Hallen, Tabellen, Verlegungen) per Cron, Spielübersicht in der App
 - [x] **Etappe 2:** Wochenrunden mit Auto-Vorschlag, Admin-Bereich zum Tauschen, Würfeln und Entfernen, Anmeldung per E-Mail
 - [x] **Etappe 3:** Einladungscode und Spitzname, Google-Login, Coins mit Buchungsjournal, Tipps, automatische Abrechnung, Rangliste
-- [ ] **Etappe 4:** Donnerstags-Erinnerung, Absagen und Verlegungen, Feinschliff
+- [x] **Etappe 4:** Mitteilungen per Web Push (E-Mail als Ersatz), Donnerstags-Erinnerung, „Wettschluss in 1 Stunde“, Gewinn- und Erstattungs-Nachrichten, Einstellungen im Profil, Installations-Hinweis für iPhone und Android, Admin: Ergebnisse nachtragen, Spiele annullieren, Einstellungen
+- [ ] **Livegang:** E-Mail-Versand über Resend, Google-Login, Test auf dem iPhone
 - [ ] **Später:** weitere Wettarten (Punktedifferenz, Über/Unter), Spielerstatistiken
 
 Den ausführlichen Plan mit Spielregeln und Datenmodell gibt es in [`docs/PLAN.md`](docs/PLAN.md).

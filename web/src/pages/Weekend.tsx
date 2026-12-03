@@ -29,6 +29,7 @@ function toGameView(g: RoundGame, pool?: Pool, mine?: BetRow, everyone: PublicBe
     locked: g.kicked_off || g.status !== 'scheduled',
     result: g.result_home != null && g.result_guest != null ? `${g.result_home}:${g.result_guest}` : undefined,
     cancelled: g.status === 'cancelled',
+    voided: g.admin_void,
     publicBets: everyone.filter((b) => b.round_game_id === g.round_game_id),
   }
 }
