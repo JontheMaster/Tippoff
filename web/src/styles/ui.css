@@ -443,6 +443,8 @@
   flex: none;
   width: 7px;
   height: 7px;
+  /* Platz für den 3px-Ring, sonst schneidet overflow:hidden der Namenszeile ihn links ab */
+  margin-left: 3px;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
