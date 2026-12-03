@@ -1,15 +1,18 @@
 import { coins, fmtQuote, kickoff, teamLabel } from '../lib/format'
 import type { GameView, Side } from '../lib/game'
 import { quote } from '../lib/quote'
+import { FormStrip } from './Form'
 import { Icon } from './Icon'
 
 interface Props {
   game: GameView
   seed?: number
   onPick: (side: Side) => void
+  /** Formkurve öffnen (nur, wenn Daten da sind) */
+  onForm?: () => void
 }
 
-export function GameCard({ game, seed, onPick }: Props) {
+export function GameCard({ game, seed, onPick, onForm }: Props) {
   const { day, time } = kickoff(game.kickoff)
   const pot = game.stakeHome + game.stakeGuest
   const sideChip = game.postSide === 'both' ? 'Vereinsduell' : game.postSide === 'home' ? 'Heimspiel' : 'Auswärts'
@@ -90,6 +93,8 @@ export function GameCard({ game, seed, onPick }: Props) {
           </button>
         )
       })}
+
+      {onForm && <FormStrip game={game} onOpen={onForm} />}
 
       {game.locked && game.publicBets && game.publicBets.length > 0 && (
         <div className="bets-list">

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BetSheet } from '../components/BetSheet'
+import { FormSheet } from '../components/Form'
 import { GameCard } from '../components/GameCard'
 import { Icon } from '../components/Icon'
 import { RoundHeader } from '../components/RoundHeader'
 import { useAuth } from '../lib/auth-context'
-import { useRoundDetails, useRounds, useSettings, type BetRow, type Pool, type PublicBetRow, type RoundGame } from '../lib/data'
+import { useMatchForms, useRoundDetails, useRounds, useSettings, type BetRow, type Pool, type PublicBetRow, type RoundGame } from '../lib/data'
 import type { GameView, Side } from '../lib/game'
 import { opponentLabel, ourLabel, weekendTitle } from '../lib/labels'
 import { DEFAULT_SEED } from '../lib/quote'
@@ -57,6 +58,8 @@ export function Weekend() {
     [data, current?.id],
   )
   const details = useRoundDetails(current?.id, profile ? session?.user.id : undefined, lockedIds, tick)
+  const forms = useMatchForms(currentGames.map((g) => g.match_id))
+  const [formFor, setFormFor] = useState<number | null>(null) // round_game_id
 
   useEffect(() => {
     if (!toast) return
@@ -67,14 +70,16 @@ export function Weekend() {
   if (loading) return <p className="muted-line">Lade die Runde …</p>
   if (error) return <p className="muted-line">Die Runde konnte nicht geladen werden: {error}</p>
 
-  const games = currentGames.map((g) =>
-    toGameView(
+  const games = currentGames.map((g) => ({
+    ...toGameView(
       g,
       details.data?.pools.find((p) => p.round_game_id === g.round_game_id),
       details.data?.mine.find((b) => b.round_game_id === g.round_game_id),
       details.data?.everyone,
     ),
-  )
+    form: forms.data?.[String(g.match_id)],
+  }))
+  const formGame = games.find((g) => g.roundGameId === formFor)
 
   const pick = (game: GameView, side: Side) => {
     if (!session) return setToast('Melde dich an, um zu tippen.')
@@ -154,7 +159,7 @@ export function Weekend() {
           </div>
           <div className="stack">
             {games.map((g) => (
-              <GameCard key={g.roundGameId} game={g} seed={seed} onPick={(side) => pick(g, side)} />
+              <GameCard key={g.roundGameId} game={g} seed={seed} onPick={(side) => pick(g, side)} onForm={() => setFormFor(g.roundGameId)} />
             ))}
           </div>
         </section>
@@ -202,6 +207,7 @@ export function Weekend() {
           onCancelBet={picking.game.myBet ? cancelBet : undefined}
         />
       )}
+      {formGame && <FormSheet game={formGame} onClose={() => setFormFor(null)} />}
       {toast && (
         <div className="toast" role="status">
           {toast}

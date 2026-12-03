@@ -4,6 +4,7 @@ import {
   berlinToIso,
   genderOf,
   isCupLiga,
+  leagueResultRows,
   matchRow,
   normalize,
   parseResult,
@@ -166,5 +167,37 @@ describe('normalize', () => {
     const team = out.teams.find((t) => t.team_permanent_id === 10)!
     expect(team).toMatchObject({ is_ours: true, main_liga_id: 1, short_name: 'Damen 2' })
     expect(out.teams.find((t) => t.team_permanent_id === 20)).toMatchObject({ is_ours: false, short_name: null })
+  })
+})
+
+describe('leagueResultRows', () => {
+  const a = { teamPermanentId: 10, teamname: 'Post SV Nürnberg 6', clubId: CLUB }
+  const b = { teamPermanentId: 20, teamname: 'DJK Nürnberg-Eibach', clubId: 999 }
+  it('übernimmt gespielte Spiele mit Ergebnis', () => {
+    const rows = leagueResultRows(56175, [match({ matchId: 7, kickoffDate: '2026-11-28', homeTeam: a, guestTeam: b, result: '65:60' })])
+    expect(rows).toEqual([
+      {
+        match_id: 7,
+        liga_id: 56175,
+        kickoff_date: '2026-11-28',
+        home_team_id: 10,
+        home_name: 'Post SV Nürnberg 6',
+        guest_team_id: 20,
+        guest_name: 'DJK Nürnberg-Eibach',
+        result_home: 65,
+        result_guest: 60,
+      },
+    ])
+  })
+  it('lässt offene, unentschiedene, abgesagte und kampflose Spiele weg und entdoppelt', () => {
+    const rows = leagueResultRows(1, [
+      match({ matchId: 1, homeTeam: a, guestTeam: b, result: null }),
+      match({ matchId: 2, homeTeam: a, guestTeam: b, result: '0:0' }),
+      match({ matchId: 3, homeTeam: a, guestTeam: b, result: '50:40', abgesagt: true }),
+      match({ matchId: 4, homeTeam: a, guestTeam: { ...b, verzicht: true }, result: '20:0' }),
+      match({ matchId: 5, homeTeam: a, guestTeam: b, result: '70:71' }),
+      match({ matchId: 5, homeTeam: a, guestTeam: b, result: '70:71' }),
+    ])
+    expect(rows.map((r) => r.match_id)).toEqual([5])
   })
 })

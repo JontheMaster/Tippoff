@@ -1,10 +1,11 @@
-// Edge Function „sync“: holt Vereinsspiele, Hallen und Tabellen aus TeamSL, schreibt sie in die Datenbank,
+// Edge Function „sync“: holt Vereinsspiele, Hallen, Tabellen und Ligaergebnisse (für die Formkurve) aus TeamSL, schreibt sie in die Datenbank,
 // hält die Wochenrunden aktuell (build-rounds.ts) und rechnet fertige Spiele ab (settle_due).
 // Aufruf per pg_cron (Header x-sync-secret, geprüft über public.sync_secret_ok).
 // Nur lesend gegenüber TeamSL; keine Personendaten (Schiris, Spieler) werden gespeichert.
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { buildRounds } from './build-rounds.ts'
 import {
+  leagueResultRows,
   normalize,
   pool,
   tableRows,
@@ -154,6 +155,33 @@ Deno.serve(async (req) => {
       }
     })
 
+    // 3b) Ergebnisse aller Spiele dieser Ligen für die Formkurve (Ligaspielplan, höchstens einmal pro TABLE_MAX_AGE_H).
+    //     Nur Zusatzinfo: Fehler hier brechen den Sync nicht ab.
+    const { data: staleLeagues, error: sErr } = await db
+      .from('leagues')
+      .select('liga_id')
+      .in('liga_id', ligaIds.length ? ligaIds : [-1])
+      .or(`results_synced_at.is.null,results_synced_at.lt.${hoursAgo(TABLE_MAX_AGE_H)}`)
+    if (sErr) console.warn('Ligen für die Formkurve nicht geladen:', sErr.message)
+
+    let results = 0
+    await pool((staleLeagues ?? []).map((l) => l.liga_id as number), PARALLEL, async (ligaId) => {
+      try {
+        const plan = await teamsl<{ matches?: RawMatch[] }>(`/competition/spielplan/id/${ligaId}`)
+        const stamp = new Date().toISOString()
+        const rows = leagueResultRows(ligaId, plan.matches ?? []).map((row) => ({ ...row, synced_at: stamp }))
+        if (rows.length) {
+          const res = await db.from('league_results').upsert(rows, { onConflict: 'match_id' })
+          if (res.error) throw res.error
+        }
+        const upd = await db.from('leagues').update({ results_synced_at: stamp }).eq('liga_id', ligaId)
+        if (upd.error) throw upd.error
+        results++
+      } catch (e) {
+        console.warn(`Spielplan für Liga ${ligaId} nicht geladen:`, e)
+      }
+    })
+
     // 4) Wochenrunden anlegen, bereinigen und auffüllen
     const rounds = await buildRounds(db)
 
@@ -162,7 +190,7 @@ Deno.serve(async (req) => {
     if (settled.error) throw settled.error
 
     await finish({ ok: true, matches: matches.length, venues, tables })
-    return json({ ok: true, matches: matches.length, moved: moved.length, venues, tables, rounds, settled: settled.data })
+    return json({ ok: true, matches: matches.length, moved: moved.length, venues, tables, results, rounds, settled: settled.data })
   } catch (e) {
     // Supabase-Fehler sind keine Error-Instanzen, haben aber ein message-Feld
     const message = e instanceof Error ? e.message : ((e as { message?: string })?.message ?? JSON.stringify(e))

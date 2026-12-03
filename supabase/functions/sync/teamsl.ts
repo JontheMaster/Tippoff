@@ -318,6 +318,45 @@ export function tableRows(ligaId: number, entries: RawTableEntry[]): TableRow[] 
   }))
 }
 
+/** Ein gespieltes Ligaspiel (beliebige Vereine) für die Formkurve. */
+export interface ResultRow {
+  match_id: number
+  liga_id: number
+  kickoff_date: string
+  home_team_id: number
+  home_name: string
+  guest_team_id: number
+  guest_name: string
+  result_home: number
+  result_guest: number
+}
+
+/**
+ * Gespielte Spiele aus dem Ligaspielplan (`/competition/spielplan/id/{ligaId}`):
+ * nur mit Ergebnis und Sieger, ohne Absagen und Verzichte, jedes Spiel einmal.
+ */
+export function leagueResultRows(ligaId: number, matches: RawMatch[]): ResultRow[] {
+  const out = new Map<number, ResultRow>()
+  for (const m of matches) {
+    if (!m?.homeTeam || !m?.guestTeam || out.has(m.matchId)) continue
+    const res = parseResult(m.result)
+    const forfeit = Boolean(m.verzicht || m.homeTeam.verzicht || m.guestTeam.verzicht)
+    if (!res || res[0] === res[1] || m.abgesagt || forfeit) continue
+    out.set(m.matchId, {
+      match_id: m.matchId,
+      liga_id: ligaId,
+      kickoff_date: m.kickoffDate,
+      home_team_id: m.homeTeam.teamPermanentId,
+      home_name: m.homeTeam.teamname,
+      guest_team_id: m.guestTeam.teamPermanentId,
+      guest_name: m.guestTeam.teamname,
+      result_home: res[0],
+      result_guest: res[1],
+    })
+  }
+  return [...out.values()]
+}
+
 /** Führt `fn` für alle Elemente aus, höchstens `limit` gleichzeitig. */
 export async function pool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length)

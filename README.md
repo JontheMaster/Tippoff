@@ -42,6 +42,7 @@ Das ist der geplante Umfang. Was davon schon fertig ist, steht in der [Roadmap](
 - 🪙 **Coins:** 1.000 zum Start, jeden Montag 100 dazu
 - 📈 **Pool-Quote mit Startpolster:** funktioniert schon mit 5 Leuten fair
 - 👀 **Fair Play:** Wer auf wen gesetzt hat, sieht man erst ab Anwurf
+- 📊 **Formkurve:** Zu jedem Spiel die letzten 5 Ligaspiele beider Teams, Tabellenplatz und direkter Vergleich
 - 🏆 **Rangliste** für die Saison und den Tipper des Wochenendes
 - 🔔 **Erinnerung** per Push (auch auf dem iPhone) oder E-Mail
 - 📱 **Als App installierbar** über „Zum Home-Bildschirm“, ohne App Store
@@ -131,6 +132,7 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 - Die Edge Function [`sync`](supabase/functions/sync) holt Spiele, Hallen und Tabellen. `pg_cron` ruft sie Fr–So alle 15 Minuten auf, Mo–Do stündlich.
 - Der Aufruf weist sich mit einem Geheimnis aus dem Supabase-Vault aus (`sync_secret`, zusätzlich `project_url`). Beide werden einmalig per `vault.create_secret(...)` angelegt und stehen nie im Repo.
 - Die reine Sync-Logik (Zeitzonen, Kurznamen, Hauptliga, Status) ist in `teamsl.ts` gekapselt und wird mit `npm test` geprüft.
+- Für die Formkurve holt der Sync einmal am Tag den Ligaspielplan der Ligen mit anstehenden Rundenspielen und speichert alle gespielten Partien in `league_results`, auch die zwischen fremden Vereinen. `match_forms()` liefert daraus pro Spiel die letzten 5 Spiele beider Teams, den Tabellenplatz und den direkten Vergleich.
 - Tippen, Abrechnung, Erstattungen und Wochengeld laufen ausschließlich in Postgres-Funktionen (`place_bet`, `settle_due`, `weekly_allowance` …). Das Guthaben ist die Summe des Buchungsjournals `ledger`.
 - Anmeldung: Supabase Auth mit E-Mail/Passwort und Google. Für Google braucht es einen OAuth-Client in der Google Cloud Console; Client-ID und Secret werden im Supabase-Dashboard unter Authentication → Providers → Google eingetragen.
 - Benachrichtigungen: Alles, was rausgeht, landet zuerst im Postausgang `notifications` (je Person und Anlass nur einmal). Die Edge Function [`notify`](supabase/functions/notify) läuft alle 15 Minuten, plant die Donnerstags-Erinnerung und „Wettschluss in 1 Stunde“ ein und verschickt per Web Push. Wer kein Push-Abo hat, bekommt eine E-Mail über [Resend](https://resend.com), sobald im Admin-Bereich eine Absenderadresse steht und der Schlüssel `resend_api_key` im Vault liegt.

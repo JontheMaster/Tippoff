@@ -163,6 +163,49 @@ export function useSettings(key = 0) {
   )
 }
 
+// ------------------------------------------------------------------ Formkurve
+
+/** Ein Ligaspiel aus Sicht eines Teams (neueste zuerst). */
+export interface FormGame {
+  date: string // yyyy-MM-dd
+  opponent: string
+  home: boolean
+  for: number
+  against: number
+}
+
+export interface TeamForm {
+  rank: number | null
+  wins: number | null
+  losses: number | null
+  last: FormGame[]
+}
+
+export interface HeadToHead {
+  date: string
+  home_id: number
+  home: string
+  guest: string
+  result_home: number
+  result_guest: number
+}
+
+export interface MatchForm {
+  home: TeamForm
+  guest: TeamForm
+  h2h: HeadToHead[]
+}
+
+/** Letzte 5 Ligaspiele beider Teams, Tabellenplatz und direkter Vergleich, je Spiel. */
+export function useMatchForms(matchIds: number[]) {
+  const key = matchIds.join(',')
+  return useQuery<Record<string, MatchForm>>(async () => {
+    if (!matchIds.length) return { data: {}, error: null }
+    const res = await supabase.rpc('match_forms', { p_match_ids: matchIds })
+    return { data: (res.data ?? {}) as Record<string, MatchForm>, error: res.error }
+  }, key)
+}
+
 export interface Pool {
   round_game_id: number
   stake_home: number
