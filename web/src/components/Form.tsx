@@ -36,11 +36,10 @@ export function FormStrip({ game, onOpen }: { game: GameView; onOpen: () => void
   ]
   return (
     <button type="button" className="form-strip" onClick={onOpen}>
-      <span className="form-strip__head">
+      <span className="form-strip__row form-strip__head">
         <span>Formkurve</span>
-        <span className="form-strip__more">
-          Details <Icon name="arrow" />
-        </span>
+        <span>Letzte 5</span>
+        <span>Platz</span>
       </span>
       {rows.map((r) => (
         <span className="form-strip__row" key={r.key}>
@@ -51,6 +50,9 @@ export function FormStrip({ game, onOpen }: { game: GameView; onOpen: () => void
           </span>
         </span>
       ))}
+      <span className="form-strip__more">
+        Details und Tabelle <Icon name="arrow" />
+      </span>
     </button>
   )
 }
@@ -103,6 +105,34 @@ export function FormSheet({ game, onClose }: { game: GameView; onClose: () => vo
 
         <TeamBlock name={game.home} t={f.home} />
         <TeamBlock name={game.guest} t={f.guest} />
+
+        {f.table?.length > 0 && (
+          <section className="form-block">
+            <div className="form-block__head">
+              <h4>Tabelle</h4>
+              <span>{f.table.length} Teams</span>
+            </div>
+            <ol className="form-table">
+              <li className="form-table__row form-table__head" aria-hidden="true">
+                <span>Pl.</span>
+                <span>Team</span>
+                <span>S–N</span>
+              </li>
+              {f.table.map((r) => {
+                const playing = r.team_id === f.home_id || r.team_id === f.guest_id
+                return (
+                  <li key={r.team_id} className={`form-table__row${playing ? ' form-table__row--hl' : ''}`}>
+                    <span className="num">{r.rank}.</span>
+                    <span className="form-table__name">{teamLabel(r.name)}</span>
+                    <span className="num">
+                      {r.wins}–{r.losses}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        )}
 
         <section className="form-block">
           <div className="form-block__head">

@@ -1271,23 +1271,24 @@
 .form-strip:hover {
   background: rgba(var(--accent-rgb), 0.06);
 }
-.form-strip__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11.5px;
+.form-strip__row.form-strip__head {
+  font-size: 11px;
   font-weight: 550;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-3);
 }
+.form-strip__head > span:not(:first-child) {
+  text-align: right;
+}
 .form-strip__more {
   display: inline-flex;
   align-items: center;
+  justify-self: end;
   gap: 3px;
-  text-transform: none;
-  letter-spacing: 0;
+  margin-top: 1px;
   font-size: 12.5px;
+  font-weight: 550;
   color: var(--accent-strong);
 }
 .form-strip__more svg {
@@ -1296,7 +1297,7 @@
 }
 .form-strip__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 26px;
+  grid-template-columns: minmax(0, 1fr) auto 40px;
   align-items: center;
   gap: 10px;
   font-size: 13.5px;
@@ -1487,4 +1488,46 @@
   font-size: 14px;
   line-height: 1.5;
   color: var(--text-2);
+}
+
+/* Ligatabelle in den Formkurven-Details */
+.form-table {
+  margin: 0;
+  padding: 4px 6px;
+  list-style: none;
+  border-radius: var(--r-md);
+  background: var(--surface-strong);
+  border: 1px solid var(--hairline);
+}
+.form-table__row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.form-table__row > span:last-child {
+  text-align: right;
+  font-weight: 600;
+}
+.form-table__head {
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.form-table__head > span:last-child {
+  font-weight: 550;
+}
+.form-table__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.form-table__row--hl {
+  background: var(--accent-tint);
+  font-weight: 600;
 }

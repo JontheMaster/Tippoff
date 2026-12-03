@@ -190,10 +190,22 @@ export interface HeadToHead {
   result_guest: number
 }
 
+export interface LeagueTableRow {
+  rank: number
+  team_id: number
+  name: string
+  wins: number
+  losses: number
+}
+
 export interface MatchForm {
+  home_id: number
+  guest_id: number
   home: TeamForm
   guest: TeamForm
   h2h: HeadToHead[]
+  /** komplette Ligatabelle (leer, wenn die Liga keine hat) */
+  table: LeagueTableRow[]
 }
 
 /** Letzte 5 Ligaspiele beider Teams, Tabellenplatz und direkter Vergleich, je Spiel. */
