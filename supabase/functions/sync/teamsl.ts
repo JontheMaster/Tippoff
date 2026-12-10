@@ -211,10 +211,25 @@ export function leagueRow(l: RawLiga): LeagueRow {
   }
 }
 
-export function matchRow(m: RawMatch, clubId: number): MatchRow {
+/**
+ * Kurzname eines eigenen Teams. Jugend-Bundesligen (WNBL, NBBL, JBBL) heißen wie die Liga,
+ * sonst würde z. B. das WNBL-Team genauso heißen wie die U18w1 aus der Bezirksliga.
+ */
+export function teamShortName(teamname: string, clubName: string, league: Pick<LeagueRow, 'name' | 'ak' | 'gender'>): string {
+  const youth = /^(WNBL|NBBL|JBBL)\b/i.exec(league.name)
+  if (youth) {
+    const { n } = teamNumber(teamname, clubName)
+    return youth[1].toUpperCase() + (n > 1 ? ` ${n}` : '')
+  }
+  return shortName(teamname, clubName, league.ak, league.gender)
+}
+
+/** `clubs`: eigene Vereinsnummer(n). */
+export function matchRow(m: RawMatch, clubs: number | ReadonlySet<number>): MatchRow {
   const liga = m.ligaData!
-  const homeOurs = m.homeTeam.clubId === clubId
-  const guestOurs = m.guestTeam.clubId === clubId
+  const isOurs = (id: number | null) => (typeof clubs === 'number' ? id === clubs : id != null && clubs.has(id))
+  const homeOurs = isOurs(m.homeTeam.clubId)
+  const guestOurs = isOurs(m.guestTeam.clubId)
   const res = parseResult(m.result)
   const forfeit = Boolean(m.verzicht || m.homeTeam.verzicht || m.guestTeam.verzicht)
   const cancelled = Boolean(m.abgesagt) || forfeit
@@ -241,8 +256,11 @@ export function matchRow(m: RawMatch, clubId: number): MatchRow {
  * Wandelt die Vereinsspiele in Datenbankzeilen um.
  * - entdoppelt Spiele (Vereinsduelle stehen doppelt in der Liste)
  * - bestimmt je eigenem Team die Hauptliga (meiste Spiele, Pokal nachrangig) und daraus den Kurznamen
+ * `clubs`: eigene Vereinsnummern mit Vereinsnamen, z. B. { 1476: 'Post SV Nürnberg', 5007: 'Post SV Nürnberg' }
+ * (das WNBL-Team läuft beim DBB unter einer eigenen Nummer).
  */
-export function normalize(raw: RawMatch[], clubId: number, clubName: string) {
+export function normalize(raw: RawMatch[], clubs: Record<number, string>) {
+  const clubIds = new Set(Object.keys(clubs).map(Number))
   const byId = new Map<number, RawMatch>()
   for (const m of raw) if (m.ligaData && !byId.has(m.matchId)) byId.set(m.matchId, m)
   const matches = [...byId.values()]
@@ -255,7 +273,7 @@ export function normalize(raw: RawMatch[], clubId: number, clubName: string) {
   const teams = new Map<number, TeamRow>()
   for (const m of matches) {
     for (const t of [m.homeTeam, m.guestTeam]) {
-      const ours = t.clubId === clubId
+      const ours = t.clubId != null && clubIds.has(t.clubId)
       if (!teams.has(t.teamPermanentId)) {
         teams.set(t.teamPermanentId, {
           team_permanent_id: t.teamPermanentId,
@@ -283,13 +301,13 @@ export function normalize(raw: RawMatch[], clubId: number, clubName: string) {
     const main = leagues.get(ranked[0][0])!
     const team = teams.get(teamId)!
     team.main_liga_id = main.liga_id
-    team.short_name = shortName(team.name, clubName, main.ak, main.gender)
+    team.short_name = teamShortName(team.name, clubs[team.club_id!] ?? '', main)
   }
 
   return {
     leagues: [...leagues.values()],
     teams: [...teams.values()],
-    matches: matches.map((m) => matchRow(m, clubId)),
+    matches: matches.map((m) => matchRow(m, clubIds)),
   }
 }
 

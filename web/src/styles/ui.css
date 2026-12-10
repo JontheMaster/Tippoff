@@ -353,19 +353,36 @@
 
 .stack {
   display: grid;
+  /* minmax(0, 1fr): eine Karte mit langem Inhalt darf die Spalte (und damit alle Karten) nicht verbreitern */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
 /* ---------- Spielkarte ---------- */
 .game {
+  min-width: 0;
   padding: 16px;
 }
 
 .game__top {
   display: flex;
+  flex-wrap: wrap; /* lange Kopfzeile (z. B. Vereinsduell): zweiter Chip rutscht in die nächste Zeile */
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.game__top .chip {
+  max-width: 100%;
+  min-width: 0;
+}
+.game__top .chip svg {
+  flex: none;
+}
+.chip__text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .game__meta {
@@ -1533,4 +1550,24 @@
 .form-table__row--hl {
   background: var(--accent-tint);
   font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Hinweis: Benachrichtigungen aktivieren */
+.push-prompt {
+  margin: 16px 0 4px;
+  border-color: rgba(var(--accent-rgb), 0.28);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.08), rgba(255, 255, 255, 0.7));
+}
+.push-prompt > .row {
+  align-items: start;
+  padding-bottom: 8px;
+}
+.push-prompt__actions,
+.push-prompt__error {
+  /* bündig mit dem Text: Zeilenabstand + Symbol + Lücke */
+  padding: 0 16px 14px calc(16px + 36px + 12px);
+}
+.push-prompt__error {
+  margin-top: -4px;
+  padding-bottom: 8px;
 }

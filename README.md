@@ -132,6 +132,7 @@ Jeder Push auf `main` startet [`deploy.yml`](.github/workflows/deploy.yml): `npm
 
 - Schema, Rechte und Cron-Jobs liegen als Migrationen in [`supabase/migrations/`](supabase/migrations).
 - Die Edge Function [`sync`](supabase/functions/sync) holt Spiele, Hallen und Tabellen. `pg_cron` ruft sie Fr–So alle 15 Minuten auf, Mo–Do stündlich.
+- Abgefragt werden zwei Vereinsnummern: `1476` (Post SV Nürnberg) und `5007`. Unter dieser zweiten Nummer führt der DBB das WNBL-Team. Es heißt in der App „WNBL“, damit man es nicht mit der U18w1 aus der Bezirksliga verwechselt.
 - Der Aufruf weist sich mit einem Geheimnis aus dem Supabase-Vault aus (`sync_secret`, zusätzlich `project_url`). Beide werden einmalig per `vault.create_secret(...)` angelegt und stehen nie im Repo.
 - Die reine Sync-Logik (Zeitzonen, Kurznamen, Hauptliga, Status) ist in `teamsl.ts` gekapselt und wird mit `npm test` geprüft.
 - Für die Formkurve holt der Sync einmal am Tag den Ligaspielplan der Ligen mit anstehenden Rundenspielen und speichert alle gespielten Partien in `league_results`, auch die zwischen fremden Vereinen. `match_forms()` liefert daraus pro Spiel die letzten 5 Spiele beider Teams, den Tabellenplatz und den direkten Vergleich.

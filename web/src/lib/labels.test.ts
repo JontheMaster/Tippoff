@@ -24,3 +24,13 @@ describe('Anzeige-Helfer', () => {
     expect(weekendTitle('2027-04-30')).toBe('30. April–2. Mai')
   })
 })
+
+describe('teamLabel', () => {
+  it('kürzt Post SV und entfernt den e.V.-Zusatz', async () => {
+    const { teamLabel } = await import('./format')
+    expect(teamLabel('Post SV Nürnberg 2')).toBe('Post SV 2')
+    expect(teamLabel('Post SV Nürnberg e.V.')).toBe('Post SV')
+    expect(teamLabel('TB 1888 Erlangen e. V.')).toBe('TB 1888 Erlangen')
+    expect(teamLabel('DJK Nürnberg-Eibach')).toBe('DJK Nürnberg-Eibach')
+  })
+})

@@ -27,9 +27,11 @@ export function GameCard({ game, seed, onPick, onForm }: Props) {
   return (
     <article className={`glass game${game.locked ? ' game--locked' : ''}`}>
       <div className="game__top">
-        <span className="chip">
+        <span className="chip" title={`${game.team} · ${game.league}`}>
           <Icon name="bolt" />
-          {game.team} · {game.league}
+          <span className="chip__text">
+            {game.team} · {game.league}
+          </span>
         </span>
         <span className="chip chip--soft">{game.voided ? 'Annulliert' : game.cancelled ? 'Abgesagt' : sideChip}</span>
       </div>

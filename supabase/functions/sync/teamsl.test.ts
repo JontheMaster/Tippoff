@@ -161,12 +161,32 @@ describe('normalize', () => {
       match({ matchId: 2, homeTeam: opp(21), guestTeam: our, ligaData: pokal }),
       match({ matchId: 3, homeTeam: opp(22), guestTeam: our, ligaData: pokal }),
     ]
-    const out = normalize(raw, CLUB, CLUB_NAME)
+    const out = normalize(raw, { [CLUB]: CLUB_NAME })
     expect(out.matches).toHaveLength(3)
     expect(out.leagues).toHaveLength(2)
     const team = out.teams.find((t) => t.team_permanent_id === 10)!
     expect(team).toMatchObject({ is_ours: true, main_liga_id: 1, short_name: 'Damen 2' })
     expect(out.teams.find((t) => t.team_permanent_id === 20)).toMatchObject({ is_ours: false, short_name: null })
+  })
+
+  it('zählt Teams einer zweiten Vereinsnummer als eigene und benennt WNBL-Teams nach der Liga', () => {
+    const DBB_CLUB = 5007
+    const wnbl = liga({ ligaId: 3, liganame: 'WNBL Relegation Süd', akName: 'U18', geschlecht: 'weiblich', skName: 'Jugend-Bundesliga' })
+    const u18w = liga({ ligaId: 4, liganame: 'MFR U18w Bezirksoberliga', akName: 'U18', geschlecht: 'weiblich', skName: 'Bezirksoberliga' })
+    const wnblTeam = { teamPermanentId: 316256, teamname: 'Post SV Nürnberg e.V.', clubId: DBB_CLUB }
+    const u18Team = { teamPermanentId: 11, teamname: 'Post SV Nürnberg', clubId: CLUB }
+    const opp = (id: number) => ({ teamPermanentId: id, teamname: `Gegner ${id}`, clubId: 999 })
+    const out = normalize(
+      [
+        match({ matchId: 10, homeTeam: wnblTeam, guestTeam: opp(30), ligaData: wnbl }),
+        match({ matchId: 11, homeTeam: opp(31), guestTeam: u18Team, ligaData: u18w }),
+      ],
+      { [CLUB]: CLUB_NAME, [DBB_CLUB]: 'Post SV Nürnberg' },
+    )
+    expect(out.teams.find((t) => t.team_permanent_id === 316256)).toMatchObject({ is_ours: true, short_name: 'WNBL' })
+    expect(out.teams.find((t) => t.team_permanent_id === 11)).toMatchObject({ is_ours: true, short_name: 'U18w1' })
+    expect(out.matches.find((m) => m.match_id === 10)).toMatchObject({ our_side: 'home', eligible: true })
+    expect(out.matches.find((m) => m.match_id === 11)).toMatchObject({ our_side: 'guest', eligible: true })
   })
 })
 

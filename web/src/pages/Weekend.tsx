@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { BetSheet } from '../components/BetSheet'
 import { FormSheet } from '../components/Form'
 import { GameCard } from '../components/GameCard'
+import { PushPrompt } from '../components/PushPrompt'
 import { Icon } from '../components/Icon'
 import { RoundHeader } from '../components/RoundHeader'
 import { useAuth } from '../lib/auth-context'
@@ -121,6 +122,7 @@ export function Weekend() {
 
   return (
     <>
+      <PushPrompt />
       {current ? (
         <RoundHeader
           label={`Runde ${current.round_no} · ${current.phase === 'upcoming' ? 'Tippen ab Montag' : 'Wochenende'}`}

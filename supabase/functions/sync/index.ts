@@ -19,6 +19,8 @@ import {
 } from './teamsl.ts'
 
 const CLUB_ID = 1476
+// Das WNBL-Team läuft beim DBB unter einer eigenen Vereinsnummer; Ausfälle hier brechen den Sync nicht ab.
+const EXTRA_CLUB_IDS = [5007]
 const RANGE_DAYS = 35 // Tage in die Zukunft (dazu liefert TeamSL ca. 4 Wochen zurück)
 const VENUE_DAYS = 22 // Hallen nur für Spiele der nächsten ~3 Wochenenden
 const VENUE_MAX_AGE_H = 24
@@ -50,11 +52,22 @@ Deno.serve(async (req) => {
     db.from('sync_runs').update({ finished_at: new Date().toISOString(), ...fields }).eq('id', run!.id)
 
   try {
-    // 1) Vereinsspiele
-    const club = await teamsl<{ club: { vereinsname: string }; matches: RawMatch[] }>(
-      `/club/id/${CLUB_ID}/actualmatches?justHome=false&rangeDays=${RANGE_DAYS}`,
-    )
-    const { leagues, teams, matches } = normalize(club.matches, CLUB_ID, club.club.vereinsname)
+    // 1) Vereinsspiele (Post SV und das WNBL-Team unter seiner DBB-Vereinsnummer)
+    type ClubMatches = { club: { vereinsname: string }; matches: RawMatch[] }
+    const clubPath = (id: number) => `/club/id/${id}/actualmatches?justHome=false&rangeDays=${RANGE_DAYS}`
+    const club = await teamsl<ClubMatches>(clubPath(CLUB_ID))
+    const clubNames: Record<number, string> = { [CLUB_ID]: club.club.vereinsname }
+    let rawMatches = club.matches
+    for (const id of EXTRA_CLUB_IDS) {
+      try {
+        const extra = await teamsl<ClubMatches>(clubPath(id))
+        clubNames[id] = extra.club.vereinsname
+        rawMatches = rawMatches.concat(extra.matches ?? [])
+      } catch (e) {
+        console.warn(`Spiele von Verein ${id} nicht geladen:`, e)
+      }
+    }
+    const { leagues, teams, matches } = normalize(rawMatches, clubNames)
     const now = new Date().toISOString()
 
     // Verlegungen erkennen: bisherige Anstoßzeiten laden
